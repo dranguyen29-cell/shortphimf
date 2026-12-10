@@ -2561,6 +2561,21 @@
                     style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 12px 14px; border-radius: 10px; color: #fff; font-size: 13.5px; font-weight: 700; outline: none;">
                 </div>
 
+                <!-- MÔ TẢ PHIM -->
+                <div style="margin-bottom: 18px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <label for="input-drama-description"
+                      style="font-size: 12.5px; color: var(--text-muted); font-weight: 700; display: block;">
+                      MÔ TẢ PHIM
+                    </label>
+                    <span id="drama-desc-char-count" style="font-size: 11px; color: var(--text-muted);">0 / 1000 ký tự</span>
+                  </div>
+                  <textarea id="input-drama-description" rows="4" maxlength="1000"
+                    placeholder="Nhập tóm tắt nội dung, cốt truyện hấp dẫn của bộ phim (hiển thị trên App & Web)..."
+                    oninput="updateDramaDescCount()"
+                    style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 11px 14px; border-radius: 10px; color: #fff; font-size: 13px; line-height: 1.5; resize: vertical; outline: none; font-family: inherit;"></textarea>
+                </div>
+
                 <!-- LOẠI HÌNH PHIM -->
                 <div style="margin-bottom: 18px;">
                   <label
@@ -5277,6 +5292,10 @@
       const nameInput = document.getElementById('input-drama-title');
       if (nameInput) { nameInput.value = ''; nameInput.style.borderColor = 'var(--border-color)'; }
 
+      const descInput = document.getElementById('input-drama-description');
+      if (descInput) { descInput.value = ''; descInput.style.borderColor = 'var(--border-color)'; }
+      updateDramaDescCount();
+
       const singleUrlInput = document.getElementById('input-single-drama-url');
       if (singleUrlInput) { singleUrlInput.value = ''; singleUrlInput.style.borderColor = 'var(--border-color)'; }
 
@@ -5328,6 +5347,12 @@
       const nameInput = document.getElementById('input-drama-title');
       if (nameInput) nameInput.value = dramaTitle;
 
+      const descInput = document.getElementById('input-drama-description');
+      if (descInput) {
+        descInput.value = `Bộ phim "${dramaTitle}" mang đến những tình tiết kịch tính, hấp dẫn với nhịp phim nhanh cuốn hút người xem từ tập đầu tiên.`;
+      }
+      updateDramaDescCount();
+
       if (categories && Array.isArray(categories)) {
         selectedCategories = [...categories];
       }
@@ -5361,6 +5386,14 @@
       activeSeasonKey = 'Phần 1';
       if (document.getElementById('bulk-urls-textarea')) document.getElementById('bulk-urls-textarea').style.borderColor = 'var(--border-color)';
       renderSeasonTabs();
+    }
+
+    function updateDramaDescCount() {
+      const descInput = document.getElementById('input-drama-description');
+      const counter = document.getElementById('drama-desc-char-count');
+      if (descInput && counter) {
+        counter.innerText = `${descInput.value.length} / 1000 ký tự`;
+      }
     }
 
     function testPlaySingleMovie() {
