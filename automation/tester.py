@@ -112,6 +112,9 @@ def send_to_google_sheet(stats, webhook_url=None):
         print(" -> [Google Sheet] Chưa cài đặt webhook URL trong config.json (đã lưu vào CSV & Excel cục bộ).")
         return False
 
+    raw_daily_total = stats.get("Tổng thắng/thua trong ngày", "")
+    daily_total_payload = "" if str(raw_daily_total).strip() == "" else parse_number_clean(raw_daily_total)
+
     payload = {
         "action": "append_row",
         "stt": stats.get("STT"),
@@ -121,7 +124,7 @@ def send_to_google_sheet(stats, webhook_url=None):
         "initial": stats.get("_raw_initial", parse_number_clean(stats.get("Tiền ban đầu"))),
         "final": stats.get("_raw_final", parse_number_clean(stats.get("Tiền lúc sau"))),
         "rate": stats.get("Tỉ lệ (thắng/thua)"),
-        "daily_total": stats.get("_diff", parse_number_clean(stats.get("Tổng thắng/thua trong ngày", 0))),
+        "daily_total": daily_total_payload,
         "time": stats.get("Thời gian")
     }
 
@@ -516,7 +519,9 @@ def save_and_append_reports(stats, next_stt, webhook_url=None):
         if cell_b == today_label:
             ws.delete_rows(r_idx)
 
-    # Thêm dòng dữ liệu mới (dùng số thuần cho các cột tiền để Excel SUM chuẩn)
+    # Thêm dòng dữ liệu mới (dùng số thuần cho các cột tiền để Excel SUM chuẩn; cột 8 để trống, chỉ note tổng ở dòng cuối ngày)
+    raw_daily_col = stats.get("Tổng thắng/thua trong ngày", "")
+    daily_col_val = "" if str(raw_daily_col).strip() == "" else parse_number_clean(raw_daily_col)
     row_data = [
         stats.get("STT", ""),
         stats.get("User", ""),
@@ -525,7 +530,7 @@ def save_and_append_reports(stats, next_stt, webhook_url=None):
         stats.get("_raw_initial", parse_number_clean(stats.get("Tiền ban đầu"))),
         stats.get("_raw_final", parse_number_clean(stats.get("Tiền lúc sau"))),
         stats.get("Tỉ lệ (thắng/thua)", ""),
-        stats.get("_diff", parse_number_clean(stats.get("Tổng thắng/thua trong ngày", 0))),
+        daily_col_val,
         stats.get("Thời gian", "")
     ]
     ws.append(row_data)
@@ -548,12 +553,8 @@ def save_and_append_reports(stats, next_stt, webhook_url=None):
             cell.number_format = "#,##0"
         elif col_idx == 8:              # Tổng thắng/thua trong ngày
             cell.alignment = Alignment(horizontal="right", vertical="center")
-            cell.number_format = "+#,##0;-#,##0;0"
             if isinstance(cell.value, (int, float)):
-                if cell.value > 0:
-                    cell.font = Font(name="Arial", size=10, bold=True, color="008000")  # Xanh lá: Thắng/Lãi
-                elif cell.value < 0:
-                    cell.font = Font(name="Arial", size=10, bold=True, color="C00000")  # Đỏ: Thua/Lỗ
+                cell.number_format = "#,##0"
         else:
             cell.alignment = Alignment(horizontal="left", vertical="center")
 
@@ -569,8 +570,36 @@ def save_and_append_reports(stats, next_stt, webhook_url=None):
     # --- 3. ĐỒNG BỘ TRỰC TIẾP LÊN GOOGLE SHEET ---
     send_to_google_sheet(stats, webhook_url=webhook_url)
 
+def update_csv_daily_summary(today_str, daily_profit_loss):
+    """Note tổng thắng/thua cả ngày vào cột 8 của dòng cuối cùng thuộc ngày hôm nay trong CSV (không thêm dòng TỔNG NGÀY)"""
+    if not os.path.exists(REPORT_CSV):
+        return
+    try:
+        with open(REPORT_CSV, "r", encoding="utf-8-sig") as f:
+            lines = [l.rstrip("\r\n") for l in f if l.strip()]
+        if len(lines) <= 1:
+            return
+
+        header = lines[0]
+        rows = [l.split(",") for l in lines[1:]]
+        matching_indices = [idx for idx, parts in enumerate(rows) if len(parts) >= 9 and parts[8].strip() == today_str]
+        if not matching_indices:
+            return
+
+        # Xóa cột 8 ở các dòng trước đó cùng ngày, chỉ note tổng ở dòng cuối cùng của ngày
+        for idx in matching_indices[:-1]:
+            rows[idx][7] = ""
+        rows[matching_indices[-1]][7] = format_profit_loss(daily_profit_loss)
+
+        with open(REPORT_CSV, "w", encoding="utf-8-sig") as f:
+            f.write(header + "\n")
+            for parts in rows:
+                f.write(",".join(parts) + "\n")
+    except Exception as e:
+        print(f" -> [CẢNH BÁO] Không thể cập nhật tổng ngày vào CSV: {e}")
+
 def update_excel_daily_summary(today_str, daily_profit_loss):
-    """Cập nhật (hoặc thêm mới) dòng TỔNG NGÀY bôi đậm ở cuối file Excel"""
+    """Note tổng thắng/thua cả ngày vào cột 8 của dòng cuối cùng thuộc ngày hôm nay trong Excel (không thêm dòng TỔNG NGÀY)"""
     if not os.path.exists(REPORT_XLSX):
         return
     try:
@@ -578,40 +607,37 @@ def update_excel_daily_summary(today_str, daily_profit_loss):
         ws = wb.active
         today_label = f"TỔNG NGÀY {today_str}"
 
-        # Xóa dòng tổng cũ của ngày hôm nay nếu có
+        # Xóa dòng tổng cũ của ngày hôm nay nếu còn sót
         for r_idx in range(ws.max_row, 1, -1):
             cell_b = str(ws.cell(row=r_idx, column=2).value or "").strip()
             if cell_b == today_label:
                 ws.delete_rows(r_idx)
 
-        ws.append(["", today_label, "", "", "", "", "", int(round(daily_profit_loss)), today_str])
-        last_row = ws.max_row
+        # Tìm tất cả các dòng thuộc ngày hôm nay
+        matching_rows = []
+        for r_idx in range(2, ws.max_row + 1):
+            cell_date = str(ws.cell(row=r_idx, column=9).value or "").strip()
+            if cell_date == today_str:
+                matching_rows.append(r_idx)
 
-        summary_fill = PatternFill(start_color="FFF2CC", end_color="FFF2CC", fill_type="solid")
-        thin_border = Border(
-            left=Side(style='thin', color='BFBFBF'),
-            right=Side(style='thin', color='BFBFBF'),
-            top=Side(style='medium', color='808080'),
-            bottom=Side(style='medium', color='808080')
-        )
-        for col_idx, cell in enumerate(ws[last_row], 1):
-            cell.fill = summary_fill
-            cell.border = thin_border
-            cell.font = Font(name="Arial", size=10, bold=True)
-            if col_idx == 2:
-                cell.alignment = Alignment(horizontal="left", vertical="center")
-            elif col_idx == 8:
-                cell.alignment = Alignment(horizontal="right", vertical="center")
-                cell.number_format = "+#,##0;-#,##0;0"
-                color = "008000" if daily_profit_loss >= 0 else "C00000"
-                cell.font = Font(name="Arial", size=11, bold=True, color=color)
-            elif col_idx == 9:
-                cell.alignment = Alignment(horizontal="center", vertical="center")
+        if not matching_rows:
+            return
+
+        # Xóa cột 8 ở các dòng trước đó cùng ngày
+        for r_idx in matching_rows[:-1]:
+            ws.cell(row=r_idx, column=8).value = ""
+
+        # Ghi tổng thắng/thua cả ngày vào cột 8 của dòng cuối cùng trong ngày
+        target_row = matching_rows[-1]
+        total_cell = ws.cell(row=target_row, column=8)
+        total_cell.value = int(round(daily_profit_loss))
+        total_cell.alignment = Alignment(horizontal="right", vertical="center")
+        total_cell.number_format = "#,##0"
 
         wb.save(REPORT_XLSX)
-        print(f" -> Đã cập nhật dòng {today_label} ({format_profit_loss(daily_profit_loss)}) vào Excel.")
+        print(f" -> Đã note tổng ngày {today_str} ({format_profit_loss(daily_profit_loss)}) vào dòng cuối cùng của ngày trong Excel.")
     except Exception as e:
-        print(f" -> [CẢNH BÁO] Không thể cập nhật dòng TỔNG NGÀY vào Excel: {e}")
+        print(f" -> [CẢNH BÁO] Không thể cập nhật tổng ngày vào Excel: {e}")
 
 def print_summary_table(stats_or_list, daily_total_str=None):
     """In bảng tóm tắt kết quả theo chuẩn 9 cột của Google Sheet"""
@@ -727,13 +753,13 @@ def main():
             bet_multiplier=bet_mult
         )
         stats["STT"] = current_stt + len(session_stats_list)
-        # Ghi ngay kết quả Thắng/Thua của chính user này
+        # Cột 'Tổng thắng/thua trong ngày' để trống ở từng user, chỉ note tổng cả ngày vào dòng cuối cùng của ngày
         user_diff = stats.get("_diff", 0)
-        stats["Tổng thắng/thua trong ngày"] = format_profit_loss(user_diff)
+        stats["Tổng thắng/thua trong ngày"] = ""
         session_stats_list.append(stats)
 
         # Lưu NGAY LẬP TỨC vào CSV, Excel và Google Sheet để không bao giờ bị mất dữ liệu
-        print(f"\n[LƯU BÁO CÁO] Tự động lưu và đồng bộ cho {username} (Thắng/Thua: {stats['Tổng thắng/thua trong ngày']})...")
+        print(f"\n[LƯU BÁO CÁO] Tự động lưu và đồng bộ cho {username} (Chênh lệch user: {format_profit_loss(user_diff)})...")
         save_and_append_reports(stats, next_stt=stats["STT"], webhook_url=args.webhook)
 
     if not session_stats_list:
@@ -751,8 +777,10 @@ def main():
         session_stats_list=session_stats_list
     )
     daily_total_str = format_profit_loss(daily_profit_loss)
+    session_stats_list[-1]["Tổng thắng/thua trong ngày"] = daily_total_str
 
-    # Tự động ghi/cập nhật dòng TỔNG NGÀY lên Excel và Google Sheet
+    # Tự động note tổng thắng/thua cả ngày vào cột 8 của dòng cuối cùng trong ngày (CSV, Excel, Google Sheet)
+    update_csv_daily_summary(today_str, daily_profit_loss)
     update_excel_daily_summary(today_str, daily_profit_loss)
     send_daily_summary_to_google_sheet(today_str, daily_profit_loss, webhook_url=args.webhook)
 

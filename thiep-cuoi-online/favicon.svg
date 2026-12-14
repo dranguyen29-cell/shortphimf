@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="wax" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#e7c38a"/>
+      <stop offset="55%" stop-color="#a86d3c"/>
+      <stop offset="100%" stop-color="#74441f"/>
+    </radialGradient>
+    <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#f3e3c6"/>
+    </linearGradient>
+  </defs>
+  <!-- Wax seal base -->
+  <circle cx="32" cy="32" r="30" fill="url(#wax)"/>
+  <!-- Subtle inner gold-ivory ring -->
+  <circle cx="32" cy="32" r="25.5" fill="none" stroke="#f7ebd4" stroke-opacity="0.65" stroke-width="1.6"/>
+  <!-- Small sage-gold laurel accents -->
+  <path d="M18 44c3.5-1 6.5.5 8.5 3.2-3.6.8-6.6-.4-8.5-3.2z" fill="#dbe5ce" opacity="0.9"/>
+  <path d="M46 44c-3.5-1-6.5.5-8.5 3.2 3.6.8 6.6-.4 8.5-3.2z" fill="#dbe5ce" opacity="0.9"/>
+  <!-- Crisp centered wedding heart -->
+  <path d="M32 47.5c-.6 0-1.2-.2-1.7-.6C21.2 39.5 16 34.4 16 27.6c0-5.4 4.2-9.6 9.4-9.6 3 0 5.3 1.4 6.6 3.6 1.3-2.2 3.6-3.6 6.6-3.6 5.2 0 9.4 4.2 9.4 9.6 0 6.8-5.2 11.9-14.3 19.3-.5.4-1.1.6-1.7.6z" fill="url(#heartGrad)"/>
+  <!-- Tiny sparkle star at top -->
+  <path d="M32 10.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#fff7e6"/>
+</svg>

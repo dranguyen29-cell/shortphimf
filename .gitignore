@@ -27,3 +27,22 @@ analyst_docs/*.mp4
 Thumbs.db
 
 impeccable/
+
+# Cloned external video repos (heavy / nested .git)
+video_studio/repos/
+
+# Unity build & cache artifacts
+PixelDash3D/Library/
+PixelDash3D/Temp/
+PixelDash3D/Obj/
+PixelDash3D/Logs/
+PixelDash3D/UserSettings/
+
+# Playwright & Node artifacts
+**/node_modules/
+vipshort-autotest/playwright-report/
+vipshort-autotest/test-results/
+
+# Sensitive local token files
+automation/tokens*.json
+
