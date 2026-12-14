@@ -4,6 +4,9 @@
 *.wav
 *.mov
 
+# Keep small SFX assets inside agent skills
+!.agent/skills/media-use/audio/assets/sfx/*.mp3
+
 # Python
 __pycache__/
 *.py[cod]
@@ -45,4 +48,3 @@ vipshort-autotest/test-results/
 
 # Sensitive local token files
 automation/tokens*.json
-
