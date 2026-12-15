@@ -48,3 +48,5 @@ vipshort-autotest/test-results/
 
 # Sensitive local token files
 automation/tokens*.json
+
+tools/
