@@ -1858,7 +1858,7 @@
             <div class="drama-info-web">
               <div class="drama-name-web">Vợ Cũ Lật Kèo</div>
               <div class="drama-meta-web">
-                <span>⭐ 9.8 (14.2K)</span>
+                <span>⭐ 4.9 (14.2K)</span>
                 <span>80 Tập Trọn Bộ</span>
               </div>
             </div>
@@ -2228,8 +2228,8 @@
               <div class="detail-title-web">Vợ Cũ Lật Kèo</div>
 
               <div class="detail-rating-row">
-                <span style="font-size:18px;">⭐ <span id="rating-val" style="color:#fff; font-weight:800;">9.8</span> /
-                  10</span>
+                <span style="font-size:18px;">⭐ <span id="rating-val" style="color:#fff; font-weight:800;">4.9</span> /
+                  5</span>
                 <span style="color:var(--text-muted); font-weight:normal;">(<span id="rating-count">14.2K</span> lượt
                   đánh
                   giá)</span>
@@ -2715,7 +2715,7 @@
             </div>
             <div class="drama-info-web">
               <div class="drama-name-web">Vợ Cũ Lật Kèo</div>
-              <div class="drama-meta-web"><span>⭐ 9.8 (14.2K)</span><span>80 Tập Trọn Bộ</span></div>
+              <div class="drama-meta-web"><span>⭐ 4.9 (14.2K)</span><span>80 Tập Trọn Bộ</span></div>
             </div>
           </div>
 
@@ -2919,7 +2919,7 @@
           badge: '👑 TOP 1 THỊNH HÀNH',
           desc: 'Bị gia đình chồng đẩy vào bước đường cùng, cô biến mất 3 năm và trở lại với thân phận chủ tịch tập đoàn đa quốc gia để lật tẩy toàn bộ âm mưu.',
           episodes: '80 Tập',
-          rating: '9.8',
+          rating: '4.9',
           genres: 'Ngôn Tình • Trả Thù',
           image: 'images/poster_revenge.jpg',
           active: true
@@ -2977,6 +2977,10 @@
             if (Array.isArray(parsed)) {
               const active = parsed
                 .filter(b => b && b.active !== false)
+                .map(b => ({
+                  ...b,
+                  rating: (parseFloat(b.rating) > 5) ? Math.min(5, parseFloat(b.rating) / 2).toFixed(1) : b.rating
+                }))
                 .sort((a, b) => (a.order || 999) - (b.order || 999));
               if (active.length > 0) return active;
             }
@@ -3468,8 +3472,8 @@
         const ratingValEl = document.getElementById('rating-val');
         const ratingCountEl = document.getElementById('rating-count');
 
-        const newScore = (8.5 + (stars * 0.3)).toFixed(1);
-        if (ratingValEl) ratingValEl.textContent = newScore > 10 ? '10.0' : newScore;
+        const newScore = Math.min(5.0, 4.4 + (stars * 0.1)).toFixed(1);
+        if (ratingValEl) ratingValEl.textContent = newScore;
         if (ratingCountEl) ratingCountEl.textContent = '14.2K+1';
 
         const starsEls = document.querySelectorAll('.user-star-web');

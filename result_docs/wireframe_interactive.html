@@ -1412,7 +1412,7 @@
           <div class="detail-text">
             <div class="detail-title">Vợ Cũ Lật Kèo</div>
             <div class="detail-rating" style="color:#f1c40f; font-weight:800; font-size:13px; margin:2px 0;">⭐ <span
-                id="rating-val">9.8</span> / 10 <span
+                id="rating-val">4.9</span> / 5 <span
                 style="font-size:10px; color:var(--text-muted); font-weight:normal;">(<span
                   id="rating-count">14.2K</span> lượt)</span></div>
             <div style="font-size: 10px; color: var(--text-muted); font-weight:600;">Trọn bộ 80/80 Tập</div>
@@ -1865,7 +1865,7 @@
         badge: '👑 TOP 1 THỊNH HÀNH',
         episodes: '80 Tập',
         genres: 'Ngôn Tình • Trả Thù',
-        rating: '9.8',
+        rating: '4.9',
         image: 'images/poster_revenge.jpg',
         active: true
       },
@@ -1915,6 +1915,10 @@
           if (Array.isArray(parsed)) {
             const active = parsed
               .filter(b => b && b.active !== false)
+              .map(b => ({
+                ...b,
+                rating: (parseFloat(b.rating) > 5) ? Math.min(5, parseFloat(b.rating) / 2).toFixed(1) : b.rating
+              }))
               .sort((a, b) => (a.order || 999) - (b.order || 999));
             if (active.length > 0) return active;
           }
@@ -2347,9 +2351,9 @@
       const ratingValEl = document.getElementById('rating-val');
       const ratingCountEl = document.getElementById('rating-count');
 
-      // Convert 5 stars to 10-point scale display (e.g. 5 stars -> 9.8 / 10)
-      const newScore = (8.5 + (stars * 0.3)).toFixed(1);
-      if (ratingValEl) ratingValEl.textContent = newScore > 10 ? '10.0' : newScore;
+      // Thang điểm tối đa 5 sao (VD: 5 sao -> 4.9 / 5)
+      const newScore = Math.min(5.0, 4.4 + (stars * 0.1)).toFixed(1);
+      if (ratingValEl) ratingValEl.textContent = newScore;
       if (ratingCountEl) ratingCountEl.textContent = '14.2K+1';
 
       // Highlight selected stars

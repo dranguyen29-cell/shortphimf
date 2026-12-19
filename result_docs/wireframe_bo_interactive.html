@@ -7208,7 +7208,7 @@
         dramaId: 'DRAMA-8842',
         title: 'Vợ Cũ Lật Kèo',
         episodes: '80 Tập',
-        rating: '9.8',
+        rating: '4.9',
         genres: 'Ngôn Tình • Trả Thù',
         status: 'published',
         poster: 'images/poster_revenge.jpg',
@@ -7328,6 +7328,7 @@
           if (Array.isArray(parsed)) {
             boHeroBanners = parsed.map((b, idx) => ({
               ...b,
+              rating: (parseFloat(b.rating) > 5) ? Math.min(5, parseFloat(b.rating) / 2).toFixed(1) : b.rating,
               image: (b.image && b.image.includes('photo-1518676590629-3dcbd9c7a577')) ? 'images/poster_revenge.jpg' : b.image,
               order: idx + 1
             }));
