@@ -771,31 +771,170 @@
       color: #fff;
     }
 
-    .hero-banner {
+    .mobile-hero-carousel {
       width: 100%;
-      height: 180px;
+      height: 204px;
       border-radius: 16px;
-      background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.9) 100%),
-        url('https://images.unsplash.com/photo-1518676590629-3dcbd9c7a577?q=80&w=800&auto=format&fit=crop') center/cover;
       position: relative;
-      padding: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .mobile-hero-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-banner {
+      min-width: 100%;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      padding: 14px 16px 38px 16px;
       display: flex;
       flex-direction: column;
-      justify-content: flex-end;
-      margin-bottom: 20px;
+      justify-content: space-between;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 8, 12, 0.25) 0%, rgba(8, 8, 12, 0.5) 45%, rgba(8, 8, 12, 0.95) 100%);
+      pointer-events: none;
+    }
+
+    .hero-banner-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mobile-hero-badge {
+      background: rgba(216, 27, 76, 0.88);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      max-width: 76%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mobile-hero-counter {
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .hero-banner-bottom {
+      position: relative;
+      z-index: 2;
     }
 
     .banner-title {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       color: #fff;
+      line-height: 1.25;
+      margin-bottom: 4px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .banner-sub {
       font-size: 11px;
       color: #2ecc71;
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
+    }
+
+    .mobile-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mobile-hero-controls {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(10, 10, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 3px 6px;
+      border-radius: 99px;
+      backdrop-filter: blur(8px);
+    }
+
+    .mobile-hero-dots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mobile-hero-dot {
+      width: 6px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.35);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .mobile-hero-dot.active {
+      width: 18px;
+      background: var(--primary);
+    }
+
+    .mobile-hero-arrow {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .mobile-hero-arrow svg {
+      width: 12px;
+      height: 12px;
+      display: block;
     }
 
     .section-header {
@@ -1216,10 +1355,18 @@
           <div class="cat-pill">Trả Thù</div>
         </div>
 
-        <div class="hero-banner" onclick="switchScreen('detail', document.querySelectorAll('.nav-btn')[2])">
-          <div class="banner-title">Mẹ Chồng Siêu Cấp & Nàng Dâu Triệu Đô</div>
-          <div class="banner-sub">Trọn bộ 80 Tập • Thể loại Ngôn Tình</div>
-          <div class="p-btn highlight" style="width: 120px; font-size: 10px; padding: 6px;">▶ Xem Ngay</div>
+        <!-- HERO BANNER CAROUSEL (TỐI ĐA 5 BANNER - HỖ TRỢ VUỐT NGANG) -->
+        <div class="mobile-hero-carousel" id="mobile-hero-carousel">
+          <div class="mobile-hero-track" id="mobile-hero-track"></div>
+          <div class="mobile-hero-controls" id="mobile-hero-controls">
+            <button type="button" class="mobile-hero-arrow prev" id="mobile-hero-prev" onclick="event.stopPropagation(); prevMobileHero();" aria-label="Banner trước">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="mobile-hero-dots" id="mobile-hero-dots"></div>
+            <button type="button" class="mobile-hero-arrow next" id="mobile-hero-next" onclick="event.stopPropagation(); nextMobileHero();" aria-label="Banner tiếp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
         </div>
 
         <div class="section-header">
@@ -1698,6 +1845,232 @@
     let currentScreen = 'home';
     let previousScreen = 'player';
     let isLoggedIn = false;
+
+    const DEFAULT_MOBILE_HERO_BANNERS = [
+      {
+        id: 'HB-01',
+        order: 1,
+        title: 'Mẹ Chồng Siêu Cấp & Nàng Dâu Triệu Đô',
+        badge: '🔥 PHIM HOT #1',
+        episodes: '65 Tập',
+        genres: 'Gia Đình • Ngôn Tình',
+        rating: '4.9',
+        image: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=800&auto=format&fit=crop',
+        active: true
+      },
+      {
+        id: 'HB-02',
+        order: 2,
+        title: 'Vợ Cũ Lật Kèo',
+        badge: '👑 TOP 1 THỊNH HÀNH',
+        episodes: '80 Tập',
+        genres: 'Ngôn Tình • Trả Thù',
+        rating: '9.8',
+        image: 'images/poster_revenge.jpg',
+        active: true
+      },
+      {
+        id: 'HB-03',
+        order: 3,
+        title: 'Cô Vợ Sát Thủ & Tổng Tài Bá Đạo',
+        badge: '⚡ ĐANG GÂY SỐT',
+        episodes: '80 Tập',
+        genres: 'Ngôn Tình • Hành Động',
+        rating: '4.9',
+        image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=800&auto=format&fit=crop',
+        active: true
+      },
+      {
+        id: 'HB-04',
+        order: 4,
+        title: 'Hào Môn Trả Thù: Vương Giả Trở Lại',
+        badge: '✨ MỚI RA MẮT',
+        episodes: '100 Tập',
+        genres: 'Trả Thù • Hành Động',
+        rating: '4.8',
+        image: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=800&auto=format&fit=crop',
+        active: true
+      },
+      {
+        id: 'HB-05',
+        order: 5,
+        title: 'Bản Hợp Đồng Hôn Nhân Giả',
+        badge: '💖 ĐỀ XUẤT CHO BẠN',
+        episodes: '85 Tập',
+        genres: 'Ngôn Tình • Tổng Tài',
+        rating: '4.7',
+        image: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=800&auto=format&fit=crop',
+        active: true
+      }
+    ];
+
+    let mobileHeroIdx = 0;
+    let mobileHeroTimer = null;
+
+    function getActiveMobileHeroBanners() {
+      try {
+        const raw = localStorage.getItem('vipshort_hero_banners_v2');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const active = parsed
+              .filter(b => b && b.active !== false)
+              .sort((a, b) => (a.order || 999) - (b.order || 999));
+            if (active.length > 0) return active;
+          }
+        }
+      } catch (e) {}
+      return DEFAULT_MOBILE_HERO_BANNERS;
+    }
+
+    function renderMobileHeroCarousel() {
+      const track = document.getElementById('mobile-hero-track');
+      const dotsWrap = document.getElementById('mobile-hero-dots');
+      const prevBtn = document.getElementById('mobile-hero-prev');
+      const nextBtn = document.getElementById('mobile-hero-next');
+      if (!track) return;
+
+      const banners = getActiveMobileHeroBanners();
+      if (mobileHeroIdx >= banners.length) mobileHeroIdx = 0;
+
+      track.innerHTML = banners.map((b, idx) => `
+        <div class="hero-banner" style="background-image: url('${b.image}');"
+          onclick="openMobileHeroDetail(${idx})">
+          <div class="hero-banner-top">
+            <span class="mobile-hero-badge">${escapeHTML(b.badge || '🔥 NỔI BẬT')}</span>
+            ${banners.length > 1 ? `<span class="mobile-hero-counter">${idx + 1}/${banners.length}</span>` : ''}
+          </div>
+          <div class="hero-banner-bottom">
+            <div class="banner-title">${escapeHTML(b.title)}</div>
+            <div class="banner-sub">Trọn bộ ${escapeHTML(b.episodes || '80 Tập')} • ${escapeHTML(b.genres || 'Ngôn Tình')} • ⭐ ${escapeHTML(b.rating || '4.9')}</div>
+            <div class="mobile-hero-actions">
+              <div class="p-btn highlight" style="width: 112px; font-size: 10.5px; padding: 6px 10px;"
+                onclick="event.stopPropagation(); switchScreen('player', document.querySelectorAll('.nav-btn')[1], 'home');">▶ Xem Ngay</div>
+              <div class="p-btn" style="font-size: 10.5px; padding: 6px 10px; background: rgba(255,255,255,0.14);"
+                onclick="event.stopPropagation(); openMobileHeroDetail(${idx});">Chi tiết</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const isSingle = banners.length <= 1;
+      const controlsWrap = document.getElementById('mobile-hero-controls');
+      if (controlsWrap) controlsWrap.style.display = isSingle ? 'none' : 'flex';
+      if (dotsWrap) {
+        if (banners.length > 7) {
+          dotsWrap.innerHTML = `
+            <div style="width: 72px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.25); overflow: hidden;">
+              <div id="mobile-hero-progress-fill" style="height: 100%; width: ${((mobileHeroIdx + 1) / banners.length) * 100}%; background: var(--primary); border-radius: 99px; transition: width 0.25s ease;"></div>
+            </div>
+            <span id="mobile-hero-dock-count" style="font-size: 10px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums;">${mobileHeroIdx + 1}/${banners.length}</span>
+          `;
+        } else {
+          dotsWrap.innerHTML = banners.map((_, idx) => `
+            <button type="button" class="mobile-hero-dot ${idx === mobileHeroIdx ? 'active' : ''}"
+              onclick="event.stopPropagation(); goToMobileHero(${idx});"
+              aria-label="Banner ${idx + 1}"></button>
+          `).join('');
+        }
+      }
+
+      updateMobileHeroPosition();
+      restartMobileHeroTimer();
+    }
+
+    function updateMobileHeroPosition() {
+      const track = document.getElementById('mobile-hero-track');
+      const banners = getActiveMobileHeroBanners();
+      if (!track) return;
+      track.style.transform = `translateX(-${mobileHeroIdx * 100}%)`;
+      document.querySelectorAll('#mobile-hero-dots .mobile-hero-dot').forEach((dot, i) => {
+        dot.classList.toggle('active', i === mobileHeroIdx);
+      });
+      const fill = document.getElementById('mobile-hero-progress-fill');
+      if (fill && banners.length > 0) {
+        fill.style.width = `${((mobileHeroIdx + 1) / banners.length) * 100}%`;
+      }
+      const dockCount = document.getElementById('mobile-hero-dock-count');
+      if (dockCount && banners.length > 0) {
+        dockCount.textContent = `${mobileHeroIdx + 1}/${banners.length}`;
+      }
+    }
+
+    function goToMobileHero(idx) {
+      const banners = getActiveMobileHeroBanners();
+      if (banners.length === 0) return;
+      mobileHeroIdx = (idx + banners.length) % banners.length;
+      updateMobileHeroPosition();
+      restartMobileHeroTimer();
+    }
+
+    function nextMobileHero() { goToMobileHero(mobileHeroIdx + 1); }
+    function prevMobileHero() { goToMobileHero(mobileHeroIdx - 1); }
+
+    function restartMobileHeroTimer() {
+      clearInterval(mobileHeroTimer);
+      const banners = getActiveMobileHeroBanners();
+      if (banners.length <= 1) return;
+      mobileHeroTimer = setInterval(nextMobileHero, 5000);
+    }
+
+    function openMobileHeroDetail(idx) {
+      const banners = getActiveMobileHeroBanners();
+      const banner = banners[idx] || banners[0];
+      if (banner) {
+        const titleEl = document.querySelector('#screen-detail .detail-title');
+        if (titleEl) titleEl.textContent = banner.title;
+      }
+      switchScreen('detail', document.querySelectorAll('.nav-btn')[2]);
+    }
+
+    function initMobileHeroSwipe() {
+      const el = document.getElementById('mobile-hero-carousel');
+      if (!el) return;
+      let startX = 0;
+      let isDragging = false;
+
+      el.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        clearInterval(mobileHeroTimer);
+      }, { passive: true });
+
+      el.addEventListener('touchend', (e) => {
+        const diff = e.changedTouches[0].clientX - startX;
+        if (Math.abs(diff) > 36) {
+          if (diff < 0) nextMobileHero();
+          else prevMobileHero();
+        } else {
+          restartMobileHeroTimer();
+        }
+      });
+
+      el.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.clientX;
+        clearInterval(mobileHeroTimer);
+      });
+
+      el.addEventListener('mouseup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        const diff = e.clientX - startX;
+        if (Math.abs(diff) > 40) {
+          if (diff < 0) nextMobileHero();
+          else prevMobileHero();
+        } else {
+          restartMobileHeroTimer();
+        }
+      });
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'vipshort_hero_banners_v2') renderMobileHeroCarousel();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMobileHeroCarousel();
+      initMobileHeroSwipe();
+    });
 
     function switchScreen(screenId, btnEl, modeSource) {
       if (currentScreen !== screenId) {

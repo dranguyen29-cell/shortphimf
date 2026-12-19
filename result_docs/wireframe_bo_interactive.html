@@ -1684,6 +1684,147 @@
     #cat-hover-tooltip.active {
       display: flex;
     }
+
+    /* ==========================================
+       HERO BANNER MANAGEMENT MODULE (MAX 5)
+       ========================================== */
+    .hero-pos-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(255, 42, 95, 0.14);
+      border: 1px solid rgba(255, 42, 95, 0.35);
+      color: #ff6b8a;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .hero-pos-badge:hover {
+      border-color: var(--primary);
+      background: rgba(255, 42, 95, 0.24);
+      color: #fff;
+    }
+
+    .hero-pos-badge.pos-1 {
+      background: linear-gradient(135deg, rgba(255, 184, 0, 0.25), rgba(255, 94, 58, 0.25));
+      border-color: rgba(255, 184, 0, 0.55);
+      color: var(--accent-gold);
+    }
+
+    .hero-pos-input {
+      width: 48px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--primary);
+      background: var(--bg-main);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    .hero-bo-thumb {
+      width: 148px;
+      height: 82px;
+      border-radius: 10px;
+      background-color: #1c1c2c;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: flex-end;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+
+    .hero-bo-thumb::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.05) 30%, rgba(0, 0, 0, 0.88) 100%);
+    }
+
+    .hero-bo-thumb-tag {
+      position: relative;
+      z-index: 1;
+      font-size: 9px;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(255, 42, 95, 0.85);
+      padding: 2px 6px;
+      border-radius: 99px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-movie-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-movie-mini-poster {
+      width: 40px;
+      height: 54px;
+      border-radius: 7px;
+      background-color: #1c1c2c;
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    /* Movie Picker inside Modal */
+    .hero-movie-picker-list {
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-main);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-movie-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .hero-movie-option:hover:not(.disabled) {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-movie-option.selected {
+      background: rgba(255, 42, 95, 0.14);
+      border-color: var(--primary);
+    }
+
+    .hero-movie-option.disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 
@@ -1783,6 +1924,10 @@
         <a class="menu-item" onclick="switchView('view-app-config', this)">
           <span class="icon">🏷️</span>
           <span>Quản Lý Danh Mục</span>
+        </a>
+        <a class="menu-item" id="menu-hero-banners" onclick="switchView('view-hero-banners', this)">
+          <span class="icon">🖼️</span>
+          <span>Quản Lý Hero Banner</span>
         </a>
         <a class="menu-item" onclick="switchView('view-reports', this)">
           <span class="icon">📈</span>
@@ -3258,6 +3403,56 @@
         </section>
 
 
+        <!-- VIEW 3.2: HERO BANNER MANAGER (ASSIGN MOVIE + DRAG REORDER) -->
+        <section id="view-hero-banners" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">🖼️ Quản Lý Hero Banner (Web & App)</h1>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-primary" id="btn-add-hero-banner" onclick="openHeroBannerModal(null)">➕ Thêm Banner Mới</button>
+            </div>
+          </div>
+
+          <!-- Banner List Table -->
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>📋 Danh Sách Hero Banner (Thứ Tự Hiển Thị)</span>
+            </div>
+
+            <div id="hero-toolbar" style="display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center;">
+              <input type="text" id="hero-search-input" oninput="renderHeroBannersTable()"
+                placeholder="🔍 Tìm tên phim, mã phim, badge..."
+                style="width: 270px; background: var(--bg-main); border: 1px solid var(--border-color); padding: 9px 14px; border-radius: 10px; color: #fff; font-size: 13px; outline: none;">
+              <select id="hero-status-filter" onchange="renderHeroBannersTable()"
+                style="background: var(--bg-main); border: 1px solid var(--border-color); padding: 9px 14px; border-radius: 10px; color: #fff; font-size: 13px; outline: none; cursor: pointer;">
+                <option value="all">▼ Tất cả trạng thái</option>
+                <option value="active">🟢 Đang hiển thị</option>
+                <option value="inactive">⚪ Đang ẩn</option>
+              </select>
+            </div>
+
+            <div class="data-table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 96px;">Vị Trí</th>
+                    <th style="width: 170px;">Ảnh Banner (16:9)</th>
+                    <th style="min-width: 250px;">Phim Được Gán</th>
+                    <th style="min-width: 260px;">Nội Dung Hiển Thị</th>
+                    <th style="width: 145px;">Trạng Thái</th>
+                    <th style="width: 110px; text-align: right;">Hành Động</th>
+                  </tr>
+                </thead>
+                <tbody id="hero-banners-tbody">
+                  <!-- Dynamically rendered -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
         <!-- VIEW 3.5: DETAILED REPORTS & ANALYTICS -->
         <section id="view-reports" class="view-section">
           <div class="page-header">
@@ -4575,6 +4770,101 @@
   </div>
 
 
+  <!-- MODAL 6: THÊM / SỬA HERO BANNER & GÁN PHIM -->
+  <div id="modal-hero-banner" class="modal-overlay">
+    <div class="modal-content" style="width: 740px; max-width: 95vw; max-height: 92vh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="flex-shrink: 0;">
+        <div class="modal-title" id="modal-hero-banner-title">🖼️ Thêm Hero Banner Mới (Tối đa 5 Banner)</div>
+        <button class="close-modal-btn" onclick="closeModal('modal-hero-banner')">✕</button>
+      </div>
+
+      <div class="modal-body" style="overflow-y: auto; flex: 1; padding-right: 6px;">
+        <input type="hidden" id="hero-form-edit-id" value="">
+
+        <!-- STEP 1: ASSIGN MOVIE -->
+        <div style="margin-bottom: 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; flex-wrap: wrap;">
+            <label style="font-size: 12px; color: var(--accent-gold); font-weight: 800; letter-spacing: 0.4px;">
+              1. GÁN PHIM TỪ HỆ THỐNG *
+            </label>
+            <input type="text" id="hero-movie-search-input" oninput="renderHeroMoviePicker(this.value)"
+              placeholder="🔍 Tìm tên phim hoặc mã DRAMA..."
+              style="width: 240px; background: var(--bg-main); border: 1px solid var(--border-color); padding: 7px 12px; border-radius: 8px; color: #fff; font-size: 12px; outline: none;">
+          </div>
+
+          <div class="hero-movie-picker-list" id="hero-movie-picker-list">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+
+        <!-- STEP 2: CONFIGURE BANNER METADATA -->
+        <div style="margin-bottom: 14px;">
+          <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+            2. NHÃN NỔI BẬT (ĐỒNG BỘ TỪ DANH MỤC)
+          </label>
+          <select id="hero-form-badge"
+            style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 10px; color: #fff; font-size: 13px; outline: none; cursor: pointer;">
+            <!-- Synced from Quản Lý Danh Mục -->
+          </select>
+        </div>
+
+        <!-- STEP 3: BANNER IMAGE (GIỐNG BÊN TẠO PHIM) -->
+        <div style="margin-bottom: 6px;">
+          <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
+            3. ẢNH NỀN HERO BANNER (16:9)
+          </label>
+          <div style="display: flex; gap: 16px; align-items: flex-start;">
+            <!-- Preview Box 16:9 -->
+            <div id="hero-banner-preview-box"
+              style="width: 214px; height: 120px; border-radius: 10px; border: 2px dashed var(--border-color); background: var(--bg-main); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; position: relative; transition: border-color 0.2s; cursor: pointer;"
+              onclick="document.getElementById('hero-banner-file-input').click()"
+              title="Bấm để tải ảnh Hero Banner từ máy tính">
+              <img id="hero-banner-preview-img" src="" alt=""
+                style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 8px;">
+              <div id="hero-banner-preview-placeholder" style="text-align: center; pointer-events: none;">
+                <div style="font-size: 28px; margin-bottom: 4px;">🖼️</div>
+                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.3;">Chưa có<br>ảnh banner</div>
+              </div>
+            </div>
+
+            <!-- Upload & URL Controls -->
+            <div style="flex: 1; height: 120px; display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <label style="font-size: 11px; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 5px;">
+                  DÁN LINK ẢNH URL
+                </label>
+                <input type="text" id="hero-form-image" placeholder="https://example.com/banner.jpg"
+                  style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 9px 12px; border-radius: 8px; color: #fff; font-size: 12px; font-family: monospace; outline: none;"
+                  oninput="previewHeroBannerUrl(this.value)">
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <input type="file" id="hero-banner-file-input" accept="image/*" style="display: none;"
+                  onchange="previewHeroBannerFile(this)">
+                <button type="button" class="btn btn-secondary"
+                  style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center; color: var(--accent-gold); border-color: rgba(255,184,0,0.35);"
+                  onclick="document.getElementById('hero-banner-file-input').click()">📁 Tải Ảnh Lên</button>
+                <button type="button" class="btn btn-secondary"
+                  style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center;"
+                  title="Dùng ảnh mặc định của phim"
+                  onclick="useSelectedMovieBannerImage()">🎬 Ảnh mặc định</button>
+                <button type="button" class="btn btn-secondary"
+                  style="font-size: 11px; padding: 6px 10px; justify-content: center;"
+                  onclick="removeHeroBannerImage()">🗑️ Xóa Ảnh</button>
+              </div>
+              <div style="font-size: 11px; color: var(--text-muted); line-height: 1.35;">Định dạng JPG, PNG, WebP • Tỷ lệ ngang 16:9 (Tối đa 2MB)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="flex-shrink: 0;">
+        <button class="btn btn-secondary" onclick="closeModal('modal-hero-banner')">Hủy Bỏ</button>
+        <button class="btn btn-primary" onclick="saveHeroBannerForm()">💾 LƯU HERO BANNER</button>
+      </div>
+    </div>
+  </div>
+
+
   <!-- INTERACTIVE JS -->
   <script>
     /* 1. LOGIN & AUTH FUNCTIONS */
@@ -5639,7 +5929,7 @@
       if (!toastContainer) {
         toastContainer = document.createElement('div');
         toastContainer.id = 'toast-container';
-        toastContainer.style.cssText = 'position: fixed; top: 24px; right: 28px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;';
+        toastContainer.style.cssText = 'position: fixed; bottom: 24px; right: 28px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;';
         document.body.appendChild(toastContainer);
       }
       const toast = document.createElement('div');
@@ -5666,7 +5956,7 @@
       toastContainer.appendChild(toast);
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-8px)';
+        toast.style.transform = 'translateY(8px)';
         toast.style.transition = 'all 0.3s ease';
         setTimeout(() => toast.remove(), 300);
       }, 2500);
@@ -6896,6 +7186,691 @@
       });
       document.getElementById('user-count-display').innerText = `${visibleCount} Người Dùng`;
     }
+
+    // =========================================================
+    // QUẢN LÝ HERO BANNER MODULE (KHÔNG GIỚI HẠN SỐ LƯỢNG - GÁN PHIM & SẮP XẾP)
+    // =========================================================
+    const HERO_STORAGE_KEY = 'vipshort_hero_banners_v2';
+
+    const BO_CATALOG_MOVIES = [
+      {
+        dramaId: 'DRAMA-7712',
+        title: 'Mẹ Chồng Siêu Cấp & Nàng Dâu Triệu Đô',
+        episodes: '65 Tập',
+        rating: '4.9',
+        genres: 'Gia Đình • Ngôn Tình',
+        status: 'published',
+        poster: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=400&auto=format&fit=crop',
+        bannerImage: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=1600&auto=format&fit=crop',
+        desc: 'Cuộc chiến hào môn ngập tràn kịch tính! Nàng dâu xuất thân bình dân nhưng ẩn giấu thân phận người thừa kế tập đoàn nghìn tỷ, từng bước bóc trần bộ mặt thật của kẻ gian ác...'
+      },
+      {
+        dramaId: 'DRAMA-8842',
+        title: 'Vợ Cũ Lật Kèo',
+        episodes: '80 Tập',
+        rating: '9.8',
+        genres: 'Ngôn Tình • Trả Thù',
+        status: 'published',
+        poster: 'images/poster_revenge.jpg',
+        bannerImage: 'images/poster_revenge.jpg',
+        desc: 'Bị gia đình chồng đẩy vào bước đường cùng, cô biến mất 3 năm và trở lại với thân phận chủ tịch tập đoàn đa quốc gia để lật tẩy toàn bộ âm mưu.'
+      },
+      {
+        dramaId: 'DRAMA-9901',
+        title: 'Cô Vợ Sát Thủ & Tổng Tài Bá Đạo',
+        episodes: '80 Tập',
+        rating: '4.9',
+        genres: 'Ngôn Tình • Hành Động',
+        status: 'published',
+        poster: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=400&auto=format&fit=crop',
+        bannerImage: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1600&auto=format&fit=crop',
+        desc: 'Hợp đồng hôn nhân giữa nữ sát thủ ẩn danh và tổng tài lạnh lùng. Khi bí mật quá khứ bị phơi bày, cả hai phải chọn giữa tình yêu và sinh tử.'
+      },
+      {
+        dramaId: 'DRAMA-6012',
+        title: 'Hào Môn Trả Thù: Vương Giả Trở Lại',
+        episodes: '100 Tập',
+        rating: '4.8',
+        genres: 'Trả Thù • Hành Động',
+        status: 'published',
+        poster: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=400&auto=format&fit=crop',
+        bannerImage: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=1600&auto=format&fit=crop',
+        desc: 'Thiếu gia bị hãm hại năm xưa nay trở về trong đêm mưa với quyền lực tối thượng, đòi lại công bằng cho gia tộc và bảo vệ người con gái năm nào.'
+      },
+      {
+        dramaId: 'DRAMA-6308',
+        title: 'Bản Hợp Đồng Hôn Nhân Giả',
+        episodes: '85 Tập',
+        rating: '4.7',
+        genres: 'Ngôn Tình • Tổng Tài',
+        status: 'published',
+        poster: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=400&auto=format&fit=crop',
+        bannerImage: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=1600&auto=format&fit=crop',
+        desc: 'Cuộc hôn nhân 1 năm vì lợi ích bất ngờ biến thành chuyện tình ngọt ngào giữa cô trợ lý thông minh và vị tổng tài khó tính nhất tập đoàn.'
+      },
+      {
+        dramaId: 'DRAMA-6140',
+        title: 'Thiên Kim Thật Sự Trở Về',
+        episodes: '72 Tập',
+        rating: '4.9',
+        genres: 'Gia Đình • Trả Thù',
+        status: 'published',
+        poster: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=400&auto=format&fit=crop',
+        bannerImage: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=1600&auto=format&fit=crop',
+        desc: 'Bị tráo đổi thân phận từ lúc lọt lòng, cô gái thôn quê trở về biệt phủ hào môn và từng bước lấy lại mọi thứ vốn thuộc về mình.'
+      },
+      {
+        dramaId: 'DRAMA-6422',
+        title: 'Chiến Thần Trở Lại Đô Thị',
+        episodes: '60 Tập',
+        rating: '4.8',
+        genres: 'Hành Động • Đô Thị',
+        status: 'published',
+        poster: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=400&auto=format&fit=crop',
+        bannerImage: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=1600&auto=format&fit=crop',
+        desc: 'Sau 5 năm trấn giữ biên cương, vị chiến thần lừng lẫy âm thầm trở về thành phố để bảo vệ người vợ chịu nhiều uất ức.'
+      },
+      {
+        dramaId: 'DRAMA-6425',
+        title: 'Yêu Nhầm Bạn Thân Của Chồng Cũ',
+        episodes: '90 Tập',
+        rating: '4.8',
+        genres: 'Ngôn Tình • Drama',
+        status: 'published',
+        poster: 'images/poster_romance.jpg',
+        bannerImage: 'images/poster_romance.jpg',
+        desc: 'Sau cuộc hôn nhân đổ vỡ, cô không ngờ người luôn âm thầm giúp đỡ mình lại chính là bạn thân của chồng cũ.'
+      },
+      {
+        dramaId: 'DRAMA-6430',
+        title: 'Tổng Tài Bá Đạo',
+        episodes: '65 Tập',
+        rating: '4.8',
+        genres: 'Chủ Tịch • Ngôn Tình',
+        status: 'published',
+        poster: 'images/poster_ceo.jpg',
+        bannerImage: 'images/poster_ceo.jpg',
+        desc: 'Cuộc gặp gỡ định mệnh giữa tổng tài quyền lực và cô nhà thiết kế trẻ đầy bản lĩnh giữa thương trường khốc liệt.'
+      },
+      {
+        dramaId: 'DRAMA-6435',
+        title: 'Cậu Út Nhà Tỷ Phú',
+        episodes: '70 Tập',
+        rating: '4.9',
+        genres: 'Trọng Sinh • Trả Thù',
+        status: 'published',
+        poster: 'images/poster_warrior.jpg',
+        bannerImage: 'images/poster_warrior.jpg',
+        desc: 'Trọng sinh quay về thời điểm gia tộc sắp sụp đổ, cậu út quyết tâm xoay chuyển cục diện và trừng trị kẻ phản bội.'
+      },
+      {
+        dramaId: 'DRAMA-5521',
+        title: 'Tổng Tài Thần Báo Lật Kèo Báo Thù',
+        episodes: '50 Tập',
+        rating: '4.6',
+        genres: 'Trả Thù',
+        status: 'draft',
+        poster: 'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=400&auto=format&fit=crop',
+        bannerImage: 'https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=1600&auto=format&fit=crop',
+        desc: 'Bộ phim đang tạm ẩn chờ kiểm duyệt trước khi phát hành.'
+      }
+    ];
+
+    let boHeroBanners = [];
+    let selectedModalDramaId = null;
+    let draggedHeroRowId = null;
+
+    function loadBoHeroBanners() {
+      try {
+        const raw = localStorage.getItem(HERO_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            boHeroBanners = parsed.map((b, idx) => ({
+              ...b,
+              image: (b.image && b.image.includes('photo-1518676590629-3dcbd9c7a577')) ? 'images/poster_revenge.jpg' : b.image,
+              order: idx + 1
+            }));
+            return;
+          }
+        }
+      } catch (e) {}
+      // Mặc định khi mới vào chưa cấu hình banner nào (Empty State)
+      boHeroBanners = [];
+    }
+
+    function syncHeroBannersToStorage(notifyUser = false) {
+      boHeroBanners.forEach((b, idx) => { b.order = idx + 1; });
+      try {
+        localStorage.setItem(HERO_STORAGE_KEY, JSON.stringify(boHeroBanners));
+      } catch (e) {}
+      if (notifyUser) {
+        const activeLen = boHeroBanners.filter(b => b.active).length;
+        showToast(`Đã lưu & đồng bộ ${activeLen}/${boHeroBanners.length} Hero Banner ra Web & App!`, 'success');
+      }
+    }
+
+    function escapeHeroHtml(str) {
+      return String(str || '').replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+    }
+
+    function updateHeroSummaryUI() {
+      const addBtn = document.getElementById('btn-add-hero-banner');
+      if (addBtn) {
+        addBtn.style.opacity = '1';
+        addBtn.textContent = '➕ Thêm Banner Mới';
+      }
+    }
+
+    function renderHeroBannersTable() {
+      const tbody = document.getElementById('hero-banners-tbody');
+      const toolbar = document.getElementById('hero-toolbar');
+      if (!tbody) return;
+
+      if (toolbar) {
+        toolbar.style.display = boHeroBanners.length === 0 ? 'none' : 'flex';
+      }
+
+      const keyword = (document.getElementById('hero-search-input')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('hero-status-filter')?.value || 'all';
+
+      const filtered = boHeroBanners.filter(b => {
+        const matchText = !keyword ||
+          b.title.toLowerCase().includes(keyword) ||
+          b.dramaId.toLowerCase().includes(keyword) ||
+          (b.badge || '').toLowerCase().includes(keyword);
+        const matchStatus = statusFilter === 'all' ||
+          (statusFilter === 'active' && b.active) ||
+          (statusFilter === 'inactive' && !b.active);
+        return matchText && matchStatus;
+      });
+
+      if (boHeroBanners.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="padding: 56px 20px; text-align: center;">
+              <div style="max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+                <div style="width: 60px; height: 60px; border-radius: 16px; background: rgba(255, 42, 95, 0.12); border: 1px solid rgba(255, 42, 95, 0.3); display: flex; align-items: center; justify-content: center; font-size: 28px;">
+                  🖼️
+                </div>
+                <div style="font-size: 16px; font-weight: 800; color: #fff;">
+                  Chưa có Hero Banner nào được cấu hình
+                </div>
+                <div style="font-size: 13px; color: var(--text-muted); line-height: 1.5;">
+                  Hãy gán các bộ phim nổi bật để hiển thị trên Hero Banner trang chủ Web & Mobile App.
+                </div>
+                <button type="button" class="btn btn-primary" style="margin-top: 6px; padding: 11px 22px; font-size: 13.5px;" onclick="openHeroBannerModal(null)">
+                  ➕ Thêm Banner & Gán Phim
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      } else if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 36px 16px; color: var(--text-muted);">
+              Không tìm thấy Hero Banner phù hợp với bộ lọc hiện tại.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = filtered.map((b) => {
+          const realIdx = boHeroBanners.findIndex(item => item.id === b.id);
+          const movieObj = BO_CATALOG_MOVIES.find(m => m.dramaId === b.dramaId) || {};
+          const posterSrc = movieObj.poster || b.image;
+          return `
+            <tr class="cat-drag-row" data-hero-id="${b.id}" draggable="true"
+              ondragstart="handleHeroDragStart(event, '${b.id}', this)"
+              ondragover="handleHeroDragOver(event, this)"
+              ondragleave="handleHeroDragLeave(event, this)"
+              ondrop="handleHeroDrop(event, '${b.id}', this)"
+              ondragend="handleHeroDragEnd(event, this)">
+              <td>
+                <div class="stt-cell">
+                  <span class="drag-handle" title="Kéo thả chuột để sắp xếp vị trí">⠿</span>
+                  <button type="button" class="hero-pos-badge ${realIdx === 0 ? 'pos-1' : ''}"
+                    onclick="startInlineHeroPosEdit('${b.id}', this)"
+                    title="Bấm vào số để nhập nhanh vị trí mới (VD: 1)">#${realIdx + 1}</button>
+                </div>
+              </td>
+              <td>
+                <div class="hero-bo-thumb" style="background-image: url('${b.image}');">
+                  <span class="hero-bo-thumb-tag">${escapeHeroHtml(b.badge || 'NỔI BẬT')}</span>
+                </div>
+              </td>
+              <td>
+                <div class="hero-movie-cell">
+                  <div class="hero-movie-mini-poster" style="background-image: url('${posterSrc}');"></div>
+                  <div>
+                    <div style="font-size: 13.5px; font-weight: 700; color: #fff; line-height: 1.3;">${escapeHeroHtml(b.title)}</div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">
+                      <span style="color: var(--accent-gold); font-weight: 700;">${escapeHeroHtml(b.dramaId)}</span> • ${escapeHeroHtml(b.episodes)} • ⭐ ${escapeHeroHtml(b.rating)}
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-sub); margin-top: 2px;">${escapeHeroHtml(b.genres)}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div style="font-size: 11px; font-weight: 700; color: #ff6b8a; margin-bottom: 4px;">${escapeHeroHtml(b.badge)}</div>
+                <div style="font-size: 12px; color: var(--text-sub); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                  ${escapeHeroHtml(b.desc)}
+                </div>
+              </td>
+              <td>
+                <div class="cat-toggle-wrap">
+                  <label class="cat-toggle-switch" title="Bật/Tắt hiển thị banner này trên Web & App">
+                    <input type="checkbox" ${b.active ? 'checked' : ''} onchange="toggleHeroBannerStatus('${b.id}', this)">
+                    <span class="cat-toggle-slider"></span>
+                  </label>
+                  <span class="badge ${b.active ? 'badge-published' : 'badge-draft'}">${b.active ? '🟢 Hiển thị' : '⚪ Tạm ẩn'}</span>
+                </div>
+              </td>
+              <td style="text-align: right;">
+                <div class="action-btn-group" style="justify-content: flex-end;">
+                  <button type="button" class="icon-action-btn" title="Chỉnh sửa / Đổi phim" onclick="openHeroBannerModal('${b.id}')">✏️</button>
+                  <button type="button" class="icon-action-btn" title="Xóa khỏi Hero Banner" style="color: #ff4d6d;" onclick="deleteHeroBanner('${b.id}')">🗑️</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      updateHeroSummaryUI();
+    }
+
+    function handleHeroDragStart(e, bannerId, row) {
+      draggedHeroRowId = bannerId;
+      row.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', bannerId);
+    }
+
+    function handleHeroDragOver(e, row) {
+      e.preventDefault();
+      if (!draggedHeroRowId || row.getAttribute('data-hero-id') === draggedHeroRowId) return;
+      e.dataTransfer.dropEffect = 'move';
+      const rect = row.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      if (e.clientY < midY) {
+        row.classList.add('drag-over-top');
+        row.classList.remove('drag-over-bottom');
+      } else {
+        row.classList.add('drag-over-bottom');
+        row.classList.remove('drag-over-top');
+      }
+    }
+
+    function handleHeroDragLeave(e, row) {
+      row.classList.remove('drag-over-top', 'drag-over-bottom');
+    }
+
+    function handleHeroDrop(e, targetId, row) {
+      e.preventDefault();
+      row.classList.remove('drag-over-top', 'drag-over-bottom');
+      if (!draggedHeroRowId || draggedHeroRowId === targetId) return;
+
+      const fromIdx = boHeroBanners.findIndex(b => b.id === draggedHeroRowId);
+      let toIdx = boHeroBanners.findIndex(b => b.id === targetId);
+      if (fromIdx < 0 || toIdx < 0) return;
+
+      const rect = row.getBoundingClientRect();
+      const insertAfter = e.clientY >= rect.top + rect.height / 2;
+      const [moved] = boHeroBanners.splice(fromIdx, 1);
+      toIdx = boHeroBanners.findIndex(b => b.id === targetId);
+      if (insertAfter) toIdx += 1;
+      boHeroBanners.splice(toIdx, 0, moved);
+
+      syncHeroBannersToStorage(false);
+      renderHeroBannersTable();
+      showToast(`Đã sắp xếp lại "${moved.title}" sang Vị trí #${toIdx + 1}!`, 'success');
+    }
+
+    function handleHeroDragEnd(e, row) {
+      row.classList.remove('dragging');
+      document.querySelectorAll('#hero-banners-tbody tr').forEach(r => r.classList.remove('drag-over-top', 'drag-over-bottom'));
+      draggedHeroRowId = null;
+    }
+
+    function toggleHeroBannerStatus(bannerId, checkbox) {
+      const item = boHeroBanners.find(b => b.id === bannerId);
+      if (!item) return;
+      item.active = !!checkbox.checked;
+      syncHeroBannersToStorage(false);
+      renderHeroBannersTable();
+      showToast(item.active ? `Đã bật hiển thị "${item.title}" trên Web & App` : `Đã tạm ẩn "${item.title}" khỏi Hero Banner`, item.active ? 'success' : 'draft');
+    }
+
+    function deleteHeroBanner(bannerId) {
+      const idx = boHeroBanners.findIndex(b => b.id === bannerId);
+      if (idx < 0) return;
+      const removed = boHeroBanners[idx];
+      if (!confirm(`Xóa "${removed.title}" khỏi vị trí #${idx + 1} của Hero Banner?`)) return;
+      boHeroBanners.splice(idx, 1);
+      syncHeroBannersToStorage(false);
+      renderHeroBannersTable();
+      showToast(`Đã xóa "${removed.title}" khỏi Hero Banner (còn ${boHeroBanners.length} banner)`, 'draft');
+    }
+
+    function startInlineHeroPosEdit(bannerId, badgeBtn) {
+      const currentIdx = boHeroBanners.findIndex(b => b.id === bannerId);
+      if (currentIdx < 0 || !badgeBtn) return;
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '1';
+      input.max = String(boHeroBanners.length);
+      input.value = String(currentIdx + 1);
+      input.className = 'hero-pos-input';
+      input.title = `Nhập vị trí từ 1 đến ${boHeroBanners.length} rồi nhấn Enter`;
+
+      let committed = false;
+      const commit = () => {
+        if (committed) return;
+        committed = true;
+        const parsed = parseInt(input.value, 10);
+        if (isNaN(parsed)) {
+          renderHeroBannersTable();
+          return;
+        }
+        const targetPos = Math.max(1, Math.min(boHeroBanners.length, parsed));
+        if (targetPos - 1 !== currentIdx) {
+          const [moved] = boHeroBanners.splice(currentIdx, 1);
+          boHeroBanners.splice(targetPos - 1, 0, moved);
+          syncHeroBannersToStorage(false);
+          showToast(`Đã chuyển "${moved.title}" sang Vị trí #${targetPos}!`, 'success');
+        }
+        renderHeroBannersTable();
+      };
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commit();
+        } else if (e.key === 'Escape') {
+          committed = true;
+          renderHeroBannersTable();
+        }
+      });
+      input.addEventListener('blur', commit);
+
+      badgeBtn.replaceWith(input);
+      input.focus();
+      input.select();
+    }
+
+    function getActiveCategoriesFromManager() {
+      const tbody = document.getElementById('category-table-body');
+      const items = [];
+      if (tbody) {
+        tbody.querySelectorAll('tr.cat-drag-row').forEach(row => {
+          const chk = row.querySelector('input[type="checkbox"]');
+          const label = row.querySelector('.cat-name-label');
+          if ((!chk || chk.checked) && label) {
+            const text = label.innerText.replace(/\s+/g, ' ').trim();
+            if (text && !items.includes(text)) items.push(text);
+          }
+        });
+      }
+      if (items.length === 0 && Array.isArray(globalCategories)) {
+        return [...globalCategories];
+      }
+      return items;
+    }
+
+    function populateHeroBadgeOptions(selectedVal = '') {
+      const badgeSelect = document.getElementById('hero-form-badge');
+      if (!badgeSelect) return;
+      const cats = getActiveCategoriesFromManager();
+      const list = [...cats];
+      if (selectedVal && !list.includes(selectedVal)) {
+        list.unshift(selectedVal);
+      }
+      badgeSelect.innerHTML = list.map(c => `<option value="${escapeHeroHtml(c)}">${escapeHeroHtml(c)}</option>`).join('');
+      if (selectedVal && list.includes(selectedVal)) {
+        badgeSelect.value = selectedVal;
+      } else if (list.length > 0) {
+        badgeSelect.value = list[0];
+      }
+    }
+
+    function openHeroBannerModal(bannerId) {
+      const editIdInput = document.getElementById('hero-form-edit-id');
+      const modalTitle = document.getElementById('modal-hero-banner-title');
+      const searchInput = document.getElementById('hero-movie-search-input');
+      const imageInput = document.getElementById('hero-form-image');
+      const fileInput = document.getElementById('hero-banner-file-input');
+
+      if (searchInput) searchInput.value = '';
+      if (fileInput) fileInput.value = '';
+
+      if (bannerId) {
+        const item = boHeroBanners.find(b => b.id === bannerId);
+        if (!item) return;
+        const idx = boHeroBanners.findIndex(b => b.id === bannerId);
+        editIdInput.value = item.id;
+        selectedModalDramaId = item.dramaId;
+        modalTitle.textContent = `✏️ Chỉnh Sửa Hero Banner #${idx + 1}`;
+        populateHeroBadgeOptions(item.badge || '');
+        imageInput.value = item.image || '';
+        previewHeroBannerUrl(item.image || '');
+      } else {
+        editIdInput.value = '';
+        const unusedMovie = BO_CATALOG_MOVIES.find(m => m.status === 'published' && !boHeroBanners.some(b => b.dramaId === m.dramaId));
+        selectedModalDramaId = unusedMovie ? unusedMovie.dramaId : null;
+        modalTitle.textContent = '➕ Thêm Hero Banner Mới';
+        populateHeroBadgeOptions('');
+        const defaultImg = unusedMovie ? unusedMovie.bannerImage : '';
+        imageInput.value = defaultImg;
+        previewHeroBannerUrl(defaultImg);
+      }
+
+      renderHeroMoviePicker('');
+      openModal('modal-hero-banner');
+    }
+
+    function renderHeroMoviePicker(keyword = '') {
+      const container = document.getElementById('hero-movie-picker-list');
+      if (!container) return;
+      const editId = document.getElementById('hero-form-edit-id')?.value || '';
+      const q = keyword.trim().toLowerCase();
+
+      const filtered = BO_CATALOG_MOVIES.filter(m =>
+        !q || m.title.toLowerCase().includes(q) || m.dramaId.toLowerCase().includes(q) || m.genres.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 12px;">Không tìm thấy phim phù hợp.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(m => {
+        const isDraft = m.status !== 'published';
+        const usedAtIdx = boHeroBanners.findIndex(b => b.dramaId === m.dramaId && b.id !== editId);
+        const isDuplicate = usedAtIdx >= 0;
+        const isDisabled = isDraft || isDuplicate;
+        const isSelected = !isDisabled && selectedModalDramaId === m.dramaId;
+        const clickHandler = isDraft
+          ? `showToast('Phim đang Tạm ẩn, không thể gán lên Hero Banner!', 'error')`
+          : (isDuplicate
+            ? `showToast('Phim này đã được gán ở Vị trí #${usedAtIdx + 1}, không thể gán trùng!', 'error')`
+            : `selectHeroModalMovie('${m.dramaId}')`);
+        return `
+          <div class="hero-movie-option ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}"
+            onclick="${clickHandler}">
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+              <div class="hero-movie-mini-poster" style="background-image: url('${m.poster}'); width: 34px; height: 46px;"></div>
+              <div style="min-width: 0;">
+                <div style="font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHeroHtml(m.title)}</div>
+                <div style="font-size: 11px; color: var(--text-muted);">${escapeHeroHtml(m.dramaId)} • ${escapeHeroHtml(m.episodes)} • ${escapeHeroHtml(m.genres)}</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+              ${isDuplicate
+                ? `<span class="badge badge-unmapped" style="font-size: 10px;">🔒 Đã gán ở #${usedAtIdx + 1}</span>`
+                : (isDraft
+                  ? '<span class="badge badge-draft" style="font-size: 10px;">🔴 Tạm ẩn</span>'
+                  : (isSelected ? '<span class="badge badge-published" style="font-size: 10px;">✓ Đang chọn</span>' : '<span style="font-size: 11px; color: var(--text-sub);">Chọn</span>')
+                )
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectHeroModalMovie(dramaId) {
+      const movie = BO_CATALOG_MOVIES.find(m => m.dramaId === dramaId);
+      const editId = document.getElementById('hero-form-edit-id')?.value || '';
+      if (!movie || movie.status !== 'published') return;
+      const usedAtIdx = boHeroBanners.findIndex(b => b.dramaId === dramaId && b.id !== editId);
+      if (usedAtIdx >= 0) {
+        showToast(`Phim "${movie.title}" đã được gán ở Vị trí #${usedAtIdx + 1}, không thể gán trùng!`, 'error');
+        return;
+      }
+
+      selectedModalDramaId = dramaId;
+      const imageInput = document.getElementById('hero-form-image');
+      if (imageInput) imageInput.value = movie.bannerImage;
+      previewHeroBannerUrl(movie.bannerImage);
+
+      renderHeroMoviePicker(document.getElementById('hero-movie-search-input')?.value || '');
+    }
+
+    function _showHeroBannerPreview(src) {
+      const img = document.getElementById('hero-banner-preview-img');
+      const placeholder = document.getElementById('hero-banner-preview-placeholder');
+      const box = document.getElementById('hero-banner-preview-box');
+      if (!img || !placeholder || !box) return;
+      img.src = src;
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+      box.style.borderColor = 'var(--primary)';
+      box.style.borderStyle = 'solid';
+    }
+
+    function previewHeroBannerFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('File ảnh vượt quá 2MB! Vui lòng chọn file nhỏ hơn.', 'error');
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        _showHeroBannerPreview(e.target.result);
+        const imageInput = document.getElementById('hero-form-image');
+        if (imageInput) imageInput.value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewHeroBannerUrl(url) {
+      if (!url || !url.trim()) {
+        removeHeroBannerImage(false);
+        return;
+      }
+      const img = document.getElementById('hero-banner-preview-img');
+      if (!img) return;
+      img.onerror = function () {
+        img.style.display = 'none';
+        const ph = document.getElementById('hero-banner-preview-placeholder');
+        const bx = document.getElementById('hero-banner-preview-box');
+        if (ph) ph.style.display = 'flex';
+        if (bx) bx.style.borderColor = '#ff4d6d';
+      };
+      _showHeroBannerPreview(url.trim());
+    }
+
+    function useSelectedMovieBannerImage() {
+      const movie = BO_CATALOG_MOVIES.find(m => m.dramaId === selectedModalDramaId);
+      if (!movie) return;
+      const imageInput = document.getElementById('hero-form-image');
+      const fileInput = document.getElementById('hero-banner-file-input');
+      if (fileInput) fileInput.value = '';
+      if (imageInput) imageInput.value = movie.bannerImage;
+      previewHeroBannerUrl(movie.bannerImage);
+    }
+
+    function removeHeroBannerImage(clearInputs = true) {
+      const img = document.getElementById('hero-banner-preview-img');
+      const placeholder = document.getElementById('hero-banner-preview-placeholder');
+      const box = document.getElementById('hero-banner-preview-box');
+      if (img) { img.src = ''; img.style.display = 'none'; }
+      if (placeholder) placeholder.style.display = 'flex';
+      if (box) { box.style.borderColor = 'var(--border-color)'; box.style.borderStyle = 'dashed'; }
+      if (clearInputs) {
+        const fileInput = document.getElementById('hero-banner-file-input');
+        const urlInput = document.getElementById('hero-form-image');
+        if (fileInput) fileInput.value = '';
+        if (urlInput) urlInput.value = '';
+      }
+    }
+
+    function saveHeroBannerForm() {
+      const editId = document.getElementById('hero-form-edit-id')?.value || '';
+      const movie = BO_CATALOG_MOVIES.find(m => m.dramaId === selectedModalDramaId);
+      if (!movie) {
+        showToast('Vui lòng chọn 1 bộ phim để gán vào Hero Banner!', 'error');
+        return;
+      }
+
+      const duplicate = boHeroBanners.find(b => b.dramaId === movie.dramaId && b.id !== editId);
+      if (duplicate) {
+        showToast(`Phim "${movie.title}" đã tồn tại trong Hero Banner! Vui lòng chọn phim khác.`, 'error');
+        return;
+      }
+
+      const badge = document.getElementById('hero-form-badge')?.value.trim() || '🔥 PHIM NỔI BẬT';
+      const desc = movie.desc;
+      const previewImgEl = document.getElementById('hero-banner-preview-img');
+      const uploadedSrc = (previewImgEl && previewImgEl.style.display !== 'none' && previewImgEl.getAttribute('src')) ? previewImgEl.getAttribute('src') : '';
+      const image = document.getElementById('hero-form-image')?.value.trim() || uploadedSrc || movie.bannerImage;
+
+      if (editId) {
+        const currentIdx = boHeroBanners.findIndex(b => b.id === editId);
+        if (currentIdx < 0) return;
+        boHeroBanners[currentIdx] = {
+          ...boHeroBanners[currentIdx],
+          dramaId: movie.dramaId,
+          title: movie.title,
+          episodes: movie.episodes,
+          rating: movie.rating,
+          genres: movie.genres,
+          badge,
+          desc,
+          image
+        };
+        showToast(`Đã cập nhật Hero Banner "${movie.title}" (Vị trí #${currentIdx + 1})!`, 'success');
+      } else {
+        const newPos = boHeroBanners.length + 1;
+        const newItem = {
+          id: 'HB-' + Math.floor(100 + Math.random() * 900),
+          order: newPos,
+          dramaId: movie.dramaId,
+          title: movie.title,
+          episodes: movie.episodes,
+          rating: movie.rating,
+          genres: movie.genres,
+          badge,
+          desc,
+          image,
+          active: true
+        };
+        boHeroBanners.push(newItem);
+        showToast(`Đã thêm "${movie.title}" vào Hero Banner (Vị trí #${newPos})!`, 'success');
+      }
+
+      syncHeroBannersToStorage(false);
+      renderHeroBannersTable();
+      closeModal('modal-hero-banner');
+    }
+
+    // Khởi tạo dữ liệu Hero Banner khi tải trang BO
+    loadBoHeroBanners();
+    renderHeroBannersTable();
   </script>
 </body>
 

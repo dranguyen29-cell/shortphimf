@@ -380,64 +380,389 @@
       }
 
       /* -------------------------------------------------------------
-       SCREEN 1: HOME & DISCOVERY (WEB LAYOUT)
+       SCREEN 1: HOME & DISCOVERY (WEB LAYOUT & HERO CAROUSEL MAX 5)
     ------------------------------------------------------------- */
-      .web-hero-banner {
+      .web-hero-carousel {
         width: 100%;
-        height: 380px;
+        height: 430px;
         border-radius: 20px;
         position: relative;
         overflow: hidden;
         margin-bottom: 32px;
-        background: linear-gradient(90deg, rgba(8, 8, 12, 0.95) 0%, rgba(8, 8, 12, 0.55) 45%, rgba(8, 8, 12, 0.15) 100%),
-          url('https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=1600&auto=format&fit=crop') center/cover;
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+        background: #0b0b12;
+      }
+
+      .web-hero-track {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .web-hero-banner {
+        min-width: 100%;
+        width: 100%;
+        height: 100%;
+        position: relative;
         display: flex;
         align-items: center;
-        padding: 0 48px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        padding: 36px 88px 86px 88px;
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+      }
+
+      .web-hero-banner::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(90deg, rgba(8, 8, 12, 0.96) 0%, rgba(8, 8, 12, 0.84) 40%, rgba(8, 8, 12, 0.32) 72%, rgba(8, 8, 12, 0.58) 100%),
+          linear-gradient(180deg, rgba(8, 8, 12, 0.14) 0%, rgba(8, 8, 12, 0.08) 45%, rgba(8, 8, 12, 0.94) 100%);
+        pointer-events: none;
       }
 
       .hero-content {
-        max-width: 580px;
+        max-width: 640px;
         z-index: 2;
+        position: relative;
+      }
+
+      .hero-top-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 14px;
       }
 
       .hero-badge {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        background: rgba(255, 42, 95, 0.2);
-        border: 1px solid var(--primary);
-        color: #ff5e7e;
-        padding: 4px 12px;
-        border-radius: 20px;
+        background: rgba(216, 27, 76, 0.22);
+        border: 1px solid rgba(255, 77, 118, 0.55);
+        color: #ff85a1;
+        padding: 5px 12px;
+        border-radius: 999px;
         font-size: 11px;
-        font-weight: 800;
+        font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 12px;
+        letter-spacing: 0.04em;
+      }
+
+      .hero-meta-inline {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #d6d6e6;
+      }
+
+      .hero-meta-sep {
+        color: rgba(255, 255, 255, 0.32);
+      }
+
+      .hero-meta-star {
+        color: #fbbf24;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-variant-numeric: tabular-nums;
       }
 
       .hero-title {
-        font-size: 32px;
+        font-size: clamp(24px, 2.4vw, 31px);
         font-weight: 800;
-        line-height: 1.25;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
         margin-bottom: 12px;
-        color: #fff;
+        color: #ffffff;
+        text-wrap: balance;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
 
       .hero-desc {
+        max-width: 540px;
         font-size: 14px;
-        color: #cfcfe0;
+        color: rgba(226, 226, 238, 0.86);
         line-height: 1.6;
         margin-bottom: 22px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
       }
 
       .hero-actions {
         display: flex;
         align-items: center;
-        gap: 14px;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .hero-actions .p-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        padding: 0 18px;
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+
+      .hero-actions .p-btn.highlight {
+        background: linear-gradient(135deg, #d81b4c 0%, #e04628 100%);
+        color: #ffffff;
+        padding: 0 22px;
+      }
+
+      .hero-nav-arrow {
+        position: absolute;
+        top: calc(50% - 22px);
+        transform: translateY(-50%);
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: rgba(14, 14, 22, 0.68);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 5;
+        backdrop-filter: blur(10px);
+        transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+        opacity: 0.78;
+      }
+
+      .hero-nav-arrow svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+      }
+
+      .hero-nav-arrow.prev svg {
+        transform: translateX(-1px);
+      }
+
+      .hero-nav-arrow.next svg {
+        transform: translateX(1px);
+      }
+
+      .web-hero-carousel:hover .hero-nav-arrow {
+        opacity: 1;
+      }
+
+      .hero-nav-arrow:hover {
+        background: rgba(216, 27, 76, 0.92);
+        border-color: rgba(255, 110, 142, 0.7);
+        color: #ffffff;
+        transform: translateY(-50%) scale(1.05);
+      }
+
+      .hero-nav-arrow:focus-visible {
+        outline: 2px solid #ffffff;
+        outline-offset: 2px;
+        opacity: 1;
+      }
+
+      .hero-nav-arrow.prev {
+        left: 20px;
+      }
+
+      .hero-nav-arrow.next {
+        right: 20px;
+      }
+
+      .hero-carousel-footer {
+        position: absolute;
+        left: 88px;
+        right: 88px;
+        bottom: 18px;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .hero-dots-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .hero-dot-btn {
+        width: 10px;
+        height: 6px;
+        border-radius: 99px;
+        border: none;
+        background: rgba(255, 255, 255, 0.28);
+        cursor: pointer;
+        padding: 0;
+        position: relative;
+        overflow: hidden;
+        transition: width 0.25s ease, background 0.2s ease;
+      }
+
+      .hero-dot-btn:hover {
+        background: rgba(255, 255, 255, 0.55);
+      }
+
+      .hero-dot-btn.active {
+        width: 34px;
+        background: rgba(255, 255, 255, 0.24);
+      }
+
+      .hero-dot-btn.active::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--primary-gradient);
+        border-radius: 99px;
+        animation: heroProgress 5s linear forwards;
+      }
+
+      .web-hero-carousel.paused .hero-dot-btn.active::after {
+        animation-play-state: paused;
+      }
+
+      @keyframes heroProgress {
+        from { transform: scaleX(0); transform-origin: left; }
+        to { transform: scaleX(1); transform-origin: left; }
+      }
+
+      .hero-slide-counter {
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: #e4e4f0;
+        background: rgba(12, 12, 18, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 4px 10px;
+        border-radius: 99px;
+        margin-left: 4px;
+      }
+
+      .hero-thumbs-rail {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        max-width: 60%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 4px 2px;
+      }
+
+      .hero-thumbs-rail::-webkit-scrollbar {
+        display: none;
+      }
+
+      .hero-thumb-item {
+        flex-shrink: 0;
+        width: 114px;
+        height: 52px;
+        border-radius: 10px;
+        border: 1.5px solid rgba(255, 255, 255, 0.22);
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        opacity: 0.68;
+        transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        display: flex;
+        align-items: flex-end;
+        padding: 5px 7px;
+      }
+
+      .hero-thumb-item::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.88) 100%);
+      }
+
+      .hero-thumb-item:hover {
+        opacity: 0.96;
+        transform: translateY(-2px);
+      }
+
+      .hero-thumb-item.active {
+        opacity: 1;
+        border-color: #ff4d76;
+        transform: translateY(-2px);
+      }
+
+      .hero-thumb-item.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2.5px;
+        background: var(--primary-gradient);
+      }
+
+      .hero-thumb-title {
+        position: relative;
+        z-index: 1;
+        font-size: 11px;
+        font-weight: 700;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        width: 100%;
+        text-align: left;
+      }
+
+      @media (max-width: 1024px) {
+        .web-hero-carousel {
+          height: 390px;
+        }
+        .web-hero-banner {
+          padding: 32px 72px 72px 72px;
+        }
+        .hero-nav-arrow {
+          width: 38px;
+          height: 38px;
+        }
+        .hero-nav-arrow.prev { left: 14px; }
+        .hero-nav-arrow.next { right: 14px; }
+        .hero-carousel-footer {
+          left: 72px;
+          right: 72px;
+        }
+        .hero-thumbs-rail {
+          display: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .web-hero-carousel {
+          height: 360px;
+        }
+        .web-hero-banner {
+          padding: 24px 20px 60px 20px;
+        }
+        .hero-nav-arrow {
+          display: none !important;
+        }
+        .hero-carousel-footer {
+          left: 20px;
+          right: 20px;
+          bottom: 16px;
+        }
       }
 
       .web-categories-filter {
@@ -1478,22 +1803,29 @@
          SCREEN 1: HOME & DISCOVERY
     ============================================================= -->
       <div id="screen-home" class="screen active">
-        <!-- HERO BANNER CINEMATIC -->
-        <div class="web-hero-banner">
-          <div class="hero-content">
-            <div class="hero-badge">🔥 PHIM BỘ HOT NHẤT HÔM NAY</div>
-            <h2 class="hero-title">Mẹ Chồng Siêu Cấp & Nàng Dâu Triệu Đô</h2>
-            <p class="hero-desc">
-              Cuộc chiến hào môn ngập tràn kịch tính! Nàng dâu xuất thân bình dân nhưng ẩn giấu thân phận người thừa kế
-              tập đoàn nghìn tỷ, từng bước bóc trần bộ mặt thật của kẻ gian ác...
-            </p>
-            <div class="hero-actions">
-              <button class="p-btn highlight" onclick="playEpisodeFromDetail(1)">▶ Xem Ngay Miễn Phí</button>
-              <button class="p-btn" onclick="switchScreen('detail', document.querySelectorAll('.nav-btn')[2])">ℹ️ Chi
-                Tiết
-                Phim</button>
-              <button class="p-btn" onclick="toggleFavoriteCurrentDrama(this)">❤️ Thêm Yêu Thích</button>
-            </div>
+        <!-- HERO BANNER CAROUSEL (TỐI ĐA 5 BANNER TỪ BO) -->
+        <div class="web-hero-carousel" id="web-hero-carousel"
+          onmouseenter="pauseWebHeroAutoplay()" onmouseleave="resumeWebHeroAutoplay()">
+          <div class="web-hero-track" id="web-hero-track">
+            <!-- Dynamically rendered from heroBanners (Max 5) -->
+          </div>
+
+          <button class="hero-nav-arrow prev" id="web-hero-prev" onclick="prevWebHeroSlide()"
+            aria-label="Banner trước" title="Banner trước">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <button class="hero-nav-arrow next" id="web-hero-next" onclick="nextWebHeroSlide()"
+            aria-label="Banner tiếp theo" title="Banner tiếp theo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+
+          <div class="hero-carousel-footer" id="web-hero-footer">
+            <div class="hero-dots-wrap" id="web-hero-dots"></div>
+            <div class="hero-thumbs-rail" id="web-hero-thumbs"></div>
           </div>
         </div>
 
@@ -2561,6 +2893,282 @@
       let currentAvatarValue = 'HN';
       let totalCommentsCount = 1842;
       let userRatingScore = 0;
+
+      // =========================================================
+      // HERO BANNER CAROUSEL (TỐI ĐA 5 BANNER - ĐỒNG BỘ TỪ BO)
+      // =========================================================
+      const DEFAULT_HERO_BANNERS = [
+        {
+          id: 'HB-01',
+          order: 1,
+          dramaId: 'DRAMA-7712',
+          title: 'Mẹ Chồng Siêu Cấp & Nàng Dâu Triệu Đô',
+          badge: '🔥 PHIM BỘ HOT NHẤT HÔM NAY',
+          desc: 'Cuộc chiến hào môn ngập tràn kịch tính! Nàng dâu xuất thân bình dân nhưng ẩn giấu thân phận người thừa kế tập đoàn nghìn tỷ, từng bước bóc trần bộ mặt thật của kẻ gian ác...',
+          episodes: '65 Tập',
+          rating: '4.9',
+          genres: 'Gia Đình • Ngôn Tình',
+          image: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=1600&auto=format&fit=crop',
+          active: true
+        },
+        {
+          id: 'HB-02',
+          order: 2,
+          dramaId: 'DRAMA-8842',
+          title: 'Vợ Cũ Lật Kèo',
+          badge: '👑 TOP 1 THỊNH HÀNH',
+          desc: 'Bị gia đình chồng đẩy vào bước đường cùng, cô biến mất 3 năm và trở lại với thân phận chủ tịch tập đoàn đa quốc gia để lật tẩy toàn bộ âm mưu.',
+          episodes: '80 Tập',
+          rating: '9.8',
+          genres: 'Ngôn Tình • Trả Thù',
+          image: 'images/poster_revenge.jpg',
+          active: true
+        },
+        {
+          id: 'HB-03',
+          order: 3,
+          dramaId: 'DRAMA-9901',
+          title: 'Cô Vợ Sát Thủ & Tổng Tài Bá Đạo',
+          badge: '⚡ ĐANG GÂY SỐT',
+          desc: 'Hợp đồng hôn nhân giữa nữ sát thủ ẩn danh và tổng tài lạnh lùng. Khi bí mật quá khứ bị phơi bày, cả hai phải chọn giữa tình yêu và sinh tử.',
+          episodes: '80 Tập',
+          rating: '4.9',
+          genres: 'Ngôn Tình • Hành Động',
+          image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=1600&auto=format&fit=crop',
+          active: true
+        },
+        {
+          id: 'HB-04',
+          order: 4,
+          dramaId: 'DRAMA-6012',
+          title: 'Hào Môn Trả Thù: Vương Giả Trở Lại',
+          badge: '✨ MỚI RA MẮT',
+          desc: 'Thiếu gia bị hãm hại năm xưa nay trở về trong đêm mưa với quyền lực tối thượng, đòi lại công bằng cho gia tộc và bảo vệ người con gái năm nào.',
+          episodes: '100 Tập',
+          rating: '4.8',
+          genres: 'Trả Thù • Hành Động',
+          image: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=1600&auto=format&fit=crop',
+          active: true
+        },
+        {
+          id: 'HB-05',
+          order: 5,
+          dramaId: 'DRAMA-6308',
+          title: 'Bản Hợp Đồng Hôn Nhân Giả',
+          badge: '💖 ĐỀ XUẤT CHO BẠN',
+          desc: 'Cuộc hôn nhân 1 năm vì lợi ích bất ngờ biến thành chuyện tình ngọt ngào giữa cô trợ lý thông minh và vị tổng tài khó tính nhất tập đoàn.',
+          episodes: '85 Tập',
+          rating: '4.7',
+          genres: 'Ngôn Tình • Tổng Tài',
+          image: 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?q=80&w=1600&auto=format&fit=crop',
+          active: true
+        }
+      ];
+
+      let webHeroSlideIndex = 0;
+      let webHeroTimer = null;
+      let webHeroPaused = false;
+
+      function getActiveWebHeroBanners() {
+        try {
+          const raw = localStorage.getItem('vipshort_hero_banners_v2');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              const active = parsed
+                .filter(b => b && b.active !== false)
+                .sort((a, b) => (a.order || 999) - (b.order || 999));
+              if (active.length > 0) return active;
+            }
+          }
+        } catch (err) {}
+        return DEFAULT_HERO_BANNERS;
+      }
+
+      function renderWebHeroCarousel() {
+        const carousel = document.getElementById('web-hero-carousel');
+        const track = document.getElementById('web-hero-track');
+        const dotsWrap = document.getElementById('web-hero-dots');
+        const thumbsRail = document.getElementById('web-hero-thumbs');
+        const prevBtn = document.getElementById('web-hero-prev');
+        const nextBtn = document.getElementById('web-hero-next');
+        const footer = document.getElementById('web-hero-footer');
+        if (!carousel || !track) return;
+
+        const banners = getActiveWebHeroBanners();
+        if (webHeroSlideIndex >= banners.length) webHeroSlideIndex = 0;
+
+        track.innerHTML = banners.map((b, idx) => `
+          <div class="web-hero-banner" style="background-image: url('${b.image}');">
+            <div class="hero-content">
+              <div class="hero-top-meta">
+                <div class="hero-badge">${escapeHTML(b.badge || 'PHIM NỔI BẬT')}</div>
+                <div class="hero-meta-inline">
+                  <span>${escapeHTML(b.episodes || 'Trọn bộ')}</span>
+                  <span class="hero-meta-sep" aria-hidden="true">•</span>
+                  <span class="hero-meta-star">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+                    ${escapeHTML(b.rating || '4.9')}
+                  </span>
+                  <span class="hero-meta-sep" aria-hidden="true">•</span>
+                  <span>${escapeHTML(b.genres || 'Phim Ngắn')}</span>
+                </div>
+              </div>
+              <h2 class="hero-title">${escapeHTML(b.title)}</h2>
+              <p class="hero-desc">${escapeHTML(b.desc || '')}</p>
+              <div class="hero-actions">
+                <button class="p-btn highlight" onclick="playHeroBannerDrama(${idx})">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  <span>Xem Ngay Miễn Phí</span>
+                </button>
+                <button class="p-btn" onclick="openHeroBannerDetail(${idx})">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                  <span>Chi Tiết Phim</span>
+                </button>
+                <button class="p-btn" onclick="toggleFavoriteCurrentDrama(this)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ff5c84" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <span>Thêm Yêu Thích</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        const isSingle = banners.length <= 1;
+        if (prevBtn) prevBtn.style.display = isSingle ? 'none' : 'flex';
+        if (nextBtn) nextBtn.style.display = isSingle ? 'none' : 'flex';
+        if (footer) footer.style.display = isSingle ? 'none' : 'flex';
+
+        if (!isSingle && dotsWrap && thumbsRail) {
+          if (banners.length > 8) {
+            dotsWrap.innerHTML = `
+              <div style="width: 120px; height: 5px; border-radius: 99px; background: rgba(255,255,255,0.22); overflow: hidden;">
+                <div id="web-hero-progress-fill" style="height: 100%; width: ${((webHeroSlideIndex + 1) / banners.length) * 100}%; background: var(--primary-gradient); border-radius: 99px; transition: width 0.3s ease;"></div>
+              </div>
+              <span class="hero-slide-counter" id="web-hero-counter">${webHeroSlideIndex + 1} / ${banners.length}</span>
+            `;
+          } else {
+            dotsWrap.innerHTML = banners.map((b, idx) => `
+              <button class="hero-dot-btn ${idx === webHeroSlideIndex ? 'active' : ''}"
+                onclick="goToWebHeroSlide(${idx})"
+                aria-label="Banner ${idx + 1}: ${escapeHTML(b.title)}"></button>
+            `).join('') + `<span class="hero-slide-counter" id="web-hero-counter">${webHeroSlideIndex + 1} / ${banners.length}</span>`;
+          }
+
+          thumbsRail.innerHTML = banners.map((b, idx) => `
+            <button type="button" class="hero-thumb-item ${idx === webHeroSlideIndex ? 'active' : ''}"
+              style="background-image: url('${b.image}');"
+              onclick="goToWebHeroSlide(${idx})"
+              title="#${idx + 1} • ${escapeHTML(b.title)}">
+              <span class="hero-thumb-title">#${idx + 1} ${escapeHTML(b.title)}</span>
+            </button>
+          `).join('');
+        }
+
+        updateWebHeroPosition();
+        restartWebHeroAutoplay();
+      }
+
+      function updateWebHeroPosition() {
+        const track = document.getElementById('web-hero-track');
+        const banners = getActiveWebHeroBanners();
+        if (!track || banners.length === 0) return;
+
+        track.style.transform = `translateX(-${webHeroSlideIndex * 100}%)`;
+
+        const dots = document.querySelectorAll('#web-hero-dots .hero-dot-btn');
+        dots.forEach((d, i) => {
+          d.classList.remove('active');
+          void d.offsetWidth;
+          if (i === webHeroSlideIndex) d.classList.add('active');
+        });
+
+        const progressFill = document.getElementById('web-hero-progress-fill');
+        if (progressFill) {
+          progressFill.style.width = `${((webHeroSlideIndex + 1) / banners.length) * 100}%`;
+        }
+
+        const counter = document.getElementById('web-hero-counter');
+        if (counter) counter.textContent = `${webHeroSlideIndex + 1} / ${banners.length}`;
+
+        const thumbsRail = document.getElementById('web-hero-thumbs');
+        document.querySelectorAll('#web-hero-thumbs .hero-thumb-item').forEach((t, i) => {
+          const isAct = i === webHeroSlideIndex;
+          t.classList.toggle('active', isAct);
+          if (isAct && thumbsRail) {
+            const left = t.offsetLeft - thumbsRail.clientWidth / 2 + t.clientWidth / 2;
+            thumbsRail.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+          }
+        });
+      }
+
+      function goToWebHeroSlide(idx) {
+        const banners = getActiveWebHeroBanners();
+        if (banners.length === 0) return;
+        webHeroSlideIndex = (idx + banners.length) % banners.length;
+        updateWebHeroPosition();
+        restartWebHeroAutoplay();
+      }
+
+      function nextWebHeroSlide() {
+        goToWebHeroSlide(webHeroSlideIndex + 1);
+      }
+
+      function prevWebHeroSlide() {
+        goToWebHeroSlide(webHeroSlideIndex - 1);
+      }
+
+      function restartWebHeroAutoplay() {
+        clearInterval(webHeroTimer);
+        const banners = getActiveWebHeroBanners();
+        if (banners.length <= 1 || webHeroPaused) return;
+        webHeroTimer = setInterval(() => {
+          nextWebHeroSlide();
+        }, 5000);
+      }
+
+      function pauseWebHeroAutoplay() {
+        webHeroPaused = true;
+        const c = document.getElementById('web-hero-carousel');
+        if (c) c.classList.add('paused');
+        clearInterval(webHeroTimer);
+      }
+
+      function resumeWebHeroAutoplay() {
+        webHeroPaused = false;
+        const c = document.getElementById('web-hero-carousel');
+        if (c) c.classList.remove('paused');
+        restartWebHeroAutoplay();
+      }
+
+      function playHeroBannerDrama(idx) {
+        const banners = getActiveWebHeroBanners();
+        const banner = banners[idx] || banners[0];
+        playEpisodeFromDetail(1);
+        if (banner) {
+          showToast(`🎬 Đang phát Tập 1 - ${banner.title}`);
+        }
+      }
+
+      function openHeroBannerDetail(idx) {
+        const banners = getActiveWebHeroBanners();
+        const banner = banners[idx] || banners[0];
+        if (banner) {
+          const titleEl = document.querySelector('#screen-detail .detail-title-web');
+          if (titleEl) titleEl.textContent = banner.title;
+        }
+        switchScreen('detail', document.querySelectorAll('.nav-btn')[2]);
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'vipshort_hero_banners_v2') {
+          renderWebHeroCarousel();
+        }
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        renderWebHeroCarousel();
+      });
 
       // Chuyển màn hình Web
       function switchScreen(screenId, btnEl) {
