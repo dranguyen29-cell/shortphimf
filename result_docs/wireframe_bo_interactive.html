@@ -4788,7 +4788,7 @@
               1. GÁN PHIM TỪ HỆ THỐNG *
             </label>
             <input type="text" id="hero-movie-search-input" oninput="renderHeroMoviePicker(this.value)"
-              placeholder="🔍 Tìm tên phim hoặc mã DRAMA..."
+              placeholder="🔍 Tìm tên phim..."
               style="width: 240px; background: var(--bg-main); border: 1px solid var(--border-color); padding: 7px 12px; border-radius: 8px; color: #fff; font-size: 12px; outline: none;">
           </div>
 
@@ -7678,7 +7678,7 @@
       const q = keyword.trim().toLowerCase();
 
       const filtered = BO_CATALOG_MOVIES.filter(m =>
-        !q || m.title.toLowerCase().includes(q) || m.dramaId.toLowerCase().includes(q) || m.genres.toLowerCase().includes(q)
+        !q || m.title.toLowerCase().includes(q) || m.genres.toLowerCase().includes(q)
       );
 
       if (filtered.length === 0) {
@@ -7704,7 +7704,7 @@
               <div class="hero-movie-mini-poster" style="background-image: url('${m.poster}'); width: 34px; height: 46px;"></div>
               <div style="min-width: 0;">
                 <div style="font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHeroHtml(m.title)}</div>
-                <div style="font-size: 11px; color: var(--text-muted);">${escapeHeroHtml(m.dramaId)} • ${escapeHeroHtml(m.episodes)} • ${escapeHeroHtml(m.genres)}</div>
+                <div style="font-size: 11px; color: var(--text-muted);">${escapeHeroHtml(m.episodes)} • ${escapeHeroHtml(m.genres)}</div>
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
