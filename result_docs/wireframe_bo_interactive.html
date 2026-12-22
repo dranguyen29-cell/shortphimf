@@ -4870,13 +4870,22 @@
 
         <!-- STEP 1: ASSIGN MOVIE -->
         <div style="margin-bottom: 18px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; flex-wrap: wrap;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
             <label style="font-size: 12px; color: var(--accent-gold); font-weight: 800; letter-spacing: 0.4px;">
               1. CHỌN PHIM *
             </label>
-            <input type="text" id="hero-movie-search-input" oninput="renderHeroMoviePicker(this.value)"
-              placeholder="🔍 Tìm tên phim..."
-              style="width: 240px; background: var(--bg-main); border: 1px solid var(--border-color); padding: 7px 12px; border-radius: 8px; color: #fff; font-size: 12px; outline: none;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <select id="hero-movie-format-filter"
+                onchange="renderHeroMoviePicker(document.getElementById('hero-movie-search-input')?.value || '')"
+                style="background: var(--bg-main); border: 1px solid var(--border-color); padding: 7px 10px; border-radius: 8px; color: #fff; font-size: 12px; outline: none; cursor: pointer;">
+                <option value="all">▼ Tất cả loại phim</option>
+                <option value="series">🎬 Phim Bộ</option>
+                <option value="single">🎟️ Phim Lẻ</option>
+              </select>
+              <input type="text" id="hero-movie-search-input" oninput="renderHeroMoviePicker(this.value)"
+                placeholder="🔍 Tìm tên phim..."
+                style="width: 210px; background: var(--bg-main); border: 1px solid var(--border-color); padding: 7px 12px; border-radius: 8px; color: #fff; font-size: 12px; outline: none;">
+            </div>
           </div>
 
           <div class="hero-movie-picker-list" id="hero-movie-picker-list">
@@ -6105,7 +6114,8 @@
         BO_CATALOG_MOVIES.unshift({
           dramaId: newRowId,
           title: title,
-          episodes: isSeries ? `${totalEpisodes} Tập` : '1 Tập',
+          format: isSeries ? 'series' : 'single',
+          episodes: isSeries ? `${totalEpisodes} Tập` : 'Phim Lẻ',
           rating: 4.9,
           genres: selectedCategories.length > 0 ? selectedCategories.join(' • ') : 'Ngôn Tình',
           status: isPublished ? 'published' : 'draft',
@@ -7516,6 +7526,30 @@
         desc: 'Trọng sinh quay về thời điểm gia tộc sắp sụp đổ, cậu út quyết tâm xoay chuyển cục diện và trừng trị kẻ phản bội.'
       },
       {
+        dramaId: 'DRAMA-6440',
+        title: 'Đêm Đấu Giá Định Mệnh',
+        format: 'single',
+        episodes: 'Phim Lẻ',
+        rating: '4.8',
+        genres: 'Hành Động • Hào Môn',
+        status: 'published',
+        poster: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=400&auto=format&fit=crop',
+        bannerImage: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=1600&auto=format&fit=crop',
+        desc: 'Một đêm đấu giá bí mật quy tụ giới thượng lưu, nơi sự thật về vụ thâu tóm tập đoàn năm xưa bất ngờ được phơi bày.'
+      },
+      {
+        dramaId: 'DRAMA-6445',
+        title: 'Chuyến Tàu Cuối Mùa Đông',
+        format: 'single',
+        episodes: 'Phim Lẻ',
+        rating: '4.9',
+        genres: 'Ngôn Tình • Tâm Lý',
+        status: 'published',
+        poster: 'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?q=80&w=400&auto=format&fit=crop',
+        bannerImage: 'https://images.unsplash.com/photo-1518676590629-3dcbd9c5a5c9?q=80&w=1600&auto=format&fit=crop',
+        desc: 'Cuộc hội ngộ tình cờ trên chuyến tàu đêm cuối năm mở ra câu chuyện tình đầy day dứt giữa hai người từng bỏ lỡ nhau.'
+      },
+      {
         dramaId: 'DRAMA-5521',
         title: 'Tổng Tài Thần Báo Lật Kèo Báo Thù',
         episodes: '50 Tập',
@@ -7850,8 +7884,10 @@
       const editIdInput = document.getElementById('hero-form-edit-id');
       const modalTitle = document.getElementById('modal-hero-banner-title');
       const searchInput = document.getElementById('hero-movie-search-input');
+      const formatFilter = document.getElementById('hero-movie-format-filter');
 
       if (searchInput) searchInput.value = '';
+      if (formatFilter) formatFilter.value = 'all';
 
       if (bannerId) {
         const item = boHeroBanners.find(b => b.id === bannerId);
@@ -7878,10 +7914,14 @@
       if (!container) return;
       const editId = document.getElementById('hero-form-edit-id')?.value || '';
       const q = keyword.trim().toLowerCase();
+      const formatVal = document.getElementById('hero-movie-format-filter')?.value || 'all';
 
-      const filtered = BO_CATALOG_MOVIES.filter(m =>
-        !q || m.title.toLowerCase().includes(q) || m.genres.toLowerCase().includes(q)
-      );
+      const filtered = BO_CATALOG_MOVIES.filter(m => {
+        const movieFormat = m.format || (String(m.episodes || '').toLowerCase().includes('lẻ') || String(m.episodes || '').trim() === '1 Tập' ? 'single' : 'series');
+        const matchFormat = formatVal === 'all' || movieFormat === formatVal;
+        const matchQuery = !q || m.title.toLowerCase().includes(q) || m.genres.toLowerCase().includes(q);
+        return matchFormat && matchQuery;
+      });
 
       if (filtered.length === 0) {
         container.innerHTML = `<div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 12px;">Không tìm thấy phim phù hợp.</div>`;
