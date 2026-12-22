@@ -4893,15 +4893,27 @@
           </div>
         </div>
 
-        <!-- STEP 2: CONFIGURE BANNER METADATA -->
+        <!-- STEP 2: TAG (QUẢN LÝ ĐỘC LẬP TẠI ĐÂY, KHÔNG SYNC TỪ DANH MỤC) -->
         <div style="margin-bottom: 6px;">
-          <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
-            2. DANH MỤC
-          </label>
-          <select id="hero-form-badge"
-            style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 10px; color: #fff; font-size: 13px; outline: none; cursor: pointer;">
-            <!-- Synced from Quản Lý Danh Mục -->
-          </select>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+            <label style="font-size: 12px; color: var(--text-muted); font-weight: 700;">
+              2. TAG
+            </label>
+            <span style="font-size: 11px; color: var(--text-muted);">Bấm để chọn • Bấm ✕ để xóa tag</span>
+          </div>
+          <input type="hidden" id="hero-form-badge" value="">
+          <div id="hero-tag-chips-list"
+            style="display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; padding: 10px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; min-height: 46px;">
+            <!-- Dynamically rendered hero tags -->
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="hero-new-tag-input" placeholder="Nhập tên tag mới (VD: 🔥 Độc Quyền, ⚡ Top 1)..."
+              onkeydown="if(event.key==='Enter'){event.preventDefault(); addHeroTag();}"
+              style="flex: 1; background: var(--bg-main); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 8px; color: #fff; font-size: 12px; outline: none;">
+            <button type="button" class="btn btn-secondary"
+              style="font-size: 12px; padding: 8px 14px; color: var(--accent-gold); border-color: rgba(255,184,0,0.35); white-space: nowrap;"
+              onclick="addHeroTag()">＋ Thêm Tag</button>
+          </div>
         </div>
       </div>
 
@@ -7845,39 +7857,108 @@
       input.select();
     }
 
-    function getActiveCategoriesFromManager() {
-      const tbody = document.getElementById('category-table-body');
-      const items = [];
-      if (tbody) {
-        tbody.querySelectorAll('tr.cat-drag-row').forEach(row => {
-          const chk = row.querySelector('input[type="checkbox"]');
-          const label = row.querySelector('.cat-name-label');
-          if ((!chk || chk.checked) && label) {
-            const text = label.innerText.replace(/\s+/g, ' ').trim();
-            if (text && !items.includes(text)) items.push(text);
+    const HERO_TAGS_STORAGE_KEY = 'vipshort_hero_tags_v1';
+    const DEFAULT_HERO_TAGS = [
+      '🔥 Hot Nhất',
+      '⚡ Mới Ra Mắt',
+      '👑 Độc Quyền',
+      '💎 Đề Xuất',
+      '🎬 Xu Hướng'
+    ];
+    let boHeroTags = [];
+
+    function loadBoHeroTags() {
+      try {
+        const raw = localStorage.getItem(HERO_TAGS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            boHeroTags = parsed;
+            return;
           }
-        });
-      }
-      if (items.length === 0 && Array.isArray(globalCategories)) {
-        return [...globalCategories];
-      }
-      return items;
+        }
+      } catch (e) {}
+      boHeroTags = [...DEFAULT_HERO_TAGS];
+    }
+
+    function saveBoHeroTags() {
+      try {
+        localStorage.setItem(HERO_TAGS_STORAGE_KEY, JSON.stringify(boHeroTags));
+      } catch (e) {}
     }
 
     function populateHeroBadgeOptions(selectedVal = '') {
-      const badgeSelect = document.getElementById('hero-form-badge');
-      if (!badgeSelect) return;
-      const cats = getActiveCategoriesFromManager();
-      const list = [...cats];
-      if (selectedVal && !list.includes(selectedVal)) {
-        list.unshift(selectedVal);
+      if (boHeroTags.length === 0) loadBoHeroTags();
+      const hiddenInput = document.getElementById('hero-form-badge');
+      const container = document.getElementById('hero-tag-chips-list');
+      if (!hiddenInput || !container) return;
+
+      if (selectedVal && !boHeroTags.includes(selectedVal)) {
+        boHeroTags.unshift(selectedVal);
+        saveBoHeroTags();
       }
-      badgeSelect.innerHTML = list.map(c => `<option value="${escapeHeroHtml(c)}">${escapeHeroHtml(c)}</option>`).join('');
-      if (selectedVal && list.includes(selectedVal)) {
-        badgeSelect.value = selectedVal;
-      } else if (list.length > 0) {
-        badgeSelect.value = list[0];
+
+      const activeVal = (selectedVal && boHeroTags.includes(selectedVal))
+        ? selectedVal
+        : (boHeroTags[0] || '');
+      hiddenInput.value = activeVal;
+
+      if (boHeroTags.length === 0) {
+        container.innerHTML = `<span style="font-size: 12px; color: var(--text-muted);">Chưa có tag nào. Hãy thêm tag mới bên dưới.</span>`;
+        return;
       }
+
+      container.innerHTML = boHeroTags.map((tag, idx) => {
+        const isSelected = tag === activeVal;
+        return `
+          <div onclick="selectHeroTag(${idx})"
+            style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; border: 1px solid ${isSelected ? 'var(--primary)' : 'var(--border-color)'}; background: ${isSelected ? 'rgba(255,42,95,0.22)' : 'rgba(255,255,255,0.04)'}; color: ${isSelected ? '#fff' : 'var(--text-sub)'};">
+            <span>${escapeHeroHtml(tag)}</span>
+            <button type="button" onclick="event.stopPropagation(); deleteHeroTag(${idx});"
+              title="Xóa tag này"
+              style="background: rgba(255,255,255,0.1); border: none; color: var(--text-muted); width: 16px; height: 16px; border-radius: 50%; font-size: 10px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectHeroTag(idx) {
+      const tag = boHeroTags[idx];
+      if (!tag) return;
+      populateHeroBadgeOptions(tag);
+    }
+
+    function addHeroTag() {
+      const input = document.getElementById('hero-new-tag-input');
+      const val = (input?.value || '').trim();
+      if (!val) {
+        showToast('Vui lòng nhập tên tag mới!', 'error');
+        if (input) input.focus();
+        return;
+      }
+      if (boHeroTags.some(t => t.toLowerCase() === val.toLowerCase())) {
+        const existing = boHeroTags.find(t => t.toLowerCase() === val.toLowerCase());
+        populateHeroBadgeOptions(existing);
+        if (input) input.value = '';
+        showToast(`Tag "${existing}" đã tồn tại và đã được chọn!`, 'success');
+        return;
+      }
+      boHeroTags.push(val);
+      saveBoHeroTags();
+      if (input) input.value = '';
+      populateHeroBadgeOptions(val);
+      showToast(`Đã thêm tag "${val}"!`, 'success');
+    }
+
+    function deleteHeroTag(idx) {
+      const removed = boHeroTags[idx];
+      if (!removed) return;
+      boHeroTags.splice(idx, 1);
+      saveBoHeroTags();
+      const curSelected = document.getElementById('hero-form-badge')?.value || '';
+      const nextVal = curSelected === removed ? (boHeroTags[0] || '') : curSelected;
+      populateHeroBadgeOptions(nextVal);
+      showToast(`Đã xóa tag "${removed}"`, 'draft');
     }
 
     function openHeroBannerModal(bannerId) {
