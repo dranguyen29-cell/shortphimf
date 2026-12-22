@@ -2743,99 +2743,81 @@
                   </div>
                 </div>
 
-                <!-- POSTER ĐẠI DIỆN -->
+                <!-- HÌNH ẢNH PHIM: UPLOAD 1 CHỖ, TỰ NHẬN DIỆN & HIỂN THỊ 2 KHUNG DỌC (2:3) + NGANG (16:9) -->
                 <div style="margin-bottom: 18px;">
-                  <label
-                    style="font-size: 12.5px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
-                    POSTER ĐẠI DIỆN PHIM (DỌC 2:3)
-                  </label>
-                  <div style="display: flex; gap: 16px; align-items: flex-start;">
-                    <!-- Preview Box -->
-                    <div id="poster-preview-box"
-                      style="width: 100px; height: 135px; border-radius: 10px; border: 2px dashed var(--border-color); background: var(--bg-main); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; position: relative; transition: border-color 0.2s; cursor: pointer;"
-                      onclick="document.getElementById('poster-file-input').click()"
-                      title="Bấm để tải ảnh Poster từ máy tính">
-                      <img id="poster-preview-img" src="" alt=""
-                        style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 8px;">
-                      <div id="poster-preview-placeholder" style="text-align: center; pointer-events: none;">
-                        <div style="font-size: 30px; margin-bottom: 4px;">🖼️</div>
-                        <div style="font-size: 10.5px; color: var(--text-muted); line-height: 1.3;">Chưa có<br>poster
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label style="font-size: 12.5px; color: var(--text-muted); font-weight: 700;">
+                      HÌNH ẢNH PHIM (DỌC & NGANG)
+                    </label>
+                    <button type="button" onclick="removeAllDramaMedia()"
+                      style="background: none; border: none; color: var(--text-muted); font-size: 11px; cursor: pointer; padding: 0;"
+                      title="Xóa cả ảnh dọc và ảnh ngang">🗑️ Xóa tất cả</button>
+                  </div>
+
+                  <!-- 1 cụm upload duy nhất -->
+                  <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                    <input type="text" id="drama-media-url-input"
+                      placeholder="Dán link ảnh URL rồi nhấn Enter..."
+                      onkeydown="if(event.key==='Enter'){event.preventDefault(); handleUnifiedMediaUrl(this.value);}"
+                      onchange="handleUnifiedMediaUrl(this.value)"
+                      style="flex: 1; min-width: 0; background: var(--bg-main); border: 1px solid var(--border-color); padding: 8px 11px; border-radius: 8px; color: #fff; font-size: 12px; font-family: monospace; outline: none;">
+                    <input type="file" id="drama-media-file-input" accept="image/*" multiple style="display: none;"
+                      onchange="handleUnifiedMediaFiles(this)">
+                    <input type="file" id="poster-file-input" accept="image/*" style="display: none;"
+                      onchange="previewPosterFile(this)">
+                    <input type="file" id="drama-banner-file-input" accept="image/*" style="display: none;"
+                      onchange="previewDramaBannerFile(this)">
+                    <button type="button" class="btn btn-secondary"
+                      style="font-size: 11.5px; padding: 8px 12px; flex-shrink: 0; color: var(--accent-gold); border-color: rgba(255,184,0,0.35); white-space: nowrap;"
+                      onclick="document.getElementById('drama-media-file-input').click()"
+                      title="Chọn 1 hoặc 2 ảnh (hệ thống tự phân loại dọc 2:3 & ngang 16:9)">📁 Tải Ảnh</button>
+                  </div>
+
+                  <!-- 2 khung preview dọc & ngang nằm cùng 1 hàng -->
+                  <div style="display: flex; gap: 12px; align-items: stretch;">
+                    <!-- Khung 1: Poster dọc 2:3 -->
+                    <div style="width: 82px; flex-shrink: 0; display: flex; flex-direction: column; gap: 5px;">
+                      <div id="poster-preview-box"
+                        style="width: 82px; height: 123px; border-radius: 10px; border: 2px dashed var(--border-color); background: var(--bg-main); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; transition: border-color 0.2s; cursor: pointer;"
+                        onclick="document.getElementById('poster-file-input').click()"
+                        title="Bấm để tải riêng ảnh Poster dọc (2:3)">
+                        <img id="poster-preview-img" src="" alt=""
+                          style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 8px;">
+                        <div id="poster-preview-placeholder" style="text-align: center; pointer-events: none; padding: 4px;">
+                          <div style="font-size: 20px; margin-bottom: 3px;">🖼️</div>
+                          <div style="font-size: 10px; color: var(--text-muted); line-height: 1.25;">Poster<br>2:3</div>
                         </div>
+                        <button type="button" id="poster-remove-btn"
+                          onclick="event.stopPropagation(); removePoster();"
+                          style="display: none; position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(0,0,0,0.72); color: #fff; font-size: 11px; line-height: 1; cursor: pointer; align-items: center; justify-content: center;"
+                          title="Xóa ảnh dọc">✕</button>
                       </div>
+                      <div style="font-size: 10.5px; color: var(--text-muted); text-align: center; font-weight: 600;">Dọc (2:3)</div>
                     </div>
 
-                    <!-- Upload Controls -->
-                    <div
-                      style="flex: 1; height: 135px; display: flex; flex-direction: column; justify-content: space-between;">
-                      <div>
-                        <label
-                          style="font-size: 11px; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 5px;">
-                          DÁN LINK ẢNH URL
-                        </label>
-                        <input type="text" id="poster-url-input" placeholder="https://example.com/poster.jpg"
-                          style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 9px 12px; border-radius: 8px; color: #fff; font-size: 12px; font-family: monospace; outline: none;"
-                          oninput="previewPosterUrl(this.value)">
+                    <!-- Khung 2: Banner ngang 16:9 -->
+                    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px;">
+                      <div id="drama-banner-preview-box"
+                        style="width: 100%; height: 123px; border-radius: 10px; border: 2px dashed var(--border-color); background: var(--bg-main); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; transition: border-color 0.2s; cursor: pointer;"
+                        onclick="document.getElementById('drama-banner-file-input').click()"
+                        title="Bấm để tải riêng ảnh Hero Banner ngang (16:9)">
+                        <img id="drama-banner-preview-img" src="" alt=""
+                          style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 8px;">
+                        <div id="drama-banner-preview-placeholder" style="text-align: center; pointer-events: none; padding: 6px;">
+                          <div style="font-size: 22px; margin-bottom: 3px;">🖼️</div>
+                          <div style="font-size: 10.5px; color: var(--text-muted); line-height: 1.25;">Hero Banner trang chủ<br>(16:9)</div>
+                        </div>
+                        <button type="button" id="drama-banner-remove-btn"
+                          onclick="event.stopPropagation(); removeDramaBanner();"
+                          style="display: none; position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(0,0,0,0.72); color: #fff; font-size: 11px; line-height: 1; cursor: pointer; align-items: center; justify-content: center;"
+                          title="Xóa ảnh ngang">✕</button>
                       </div>
-                      <div style="display: flex; gap: 8px;">
-                        <input type="file" id="poster-file-input" accept="image/*" style="display: none;"
-                          onchange="previewPosterFile(this)">
-                        <button type="button" class="btn btn-secondary"
-                          style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center; color: var(--accent-gold); border-color: rgba(255,184,0,0.35);"
-                          onclick="document.getElementById('poster-file-input').click()">📁 Tải Ảnh Lên</button>
-                        <button type="button" class="btn btn-secondary"
-                          style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center;"
-                          onclick="removePoster()">🗑️ Xóa Ảnh</button>
-                      </div>
-                      <div style="font-size: 11px; color: var(--text-muted); line-height: 1.35;">Định dạng JPG, PNG,
-                        WebP • Tỷ lệ dọc 2:3 (Tối đa 2MB)</div>
-                      <div>
-                      </div>
+                      <div style="font-size: 10.5px; color: var(--text-muted); text-align: center; font-weight: 600;">Ngang (16:9)</div>
                     </div>
                   </div>
-                </div>
 
-                <!-- ẢNH NỀN HERO BANNER (NGANG 16:9) -->
-                <div style="margin-bottom: 18px;">
-                  <label
-                    style="font-size: 12.5px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
-                    ẢNH NỀN HERO BANNER TRANG CHỦ (NGANG 16:9)
-                  </label>
-                  <div style="display: flex; flex-direction: column; gap: 10px;">
-                    <!-- Preview Box 16:9 -->
-                    <div id="drama-banner-preview-box"
-                      style="width: 100%; aspect-ratio: 16 / 9; max-height: 155px; border-radius: 10px; border: 2px dashed var(--border-color); background: var(--bg-main); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; transition: border-color 0.2s; cursor: pointer;"
-                      onclick="document.getElementById('drama-banner-file-input').click()"
-                      title="Bấm để tải ảnh Hero Banner (16:9) từ máy tính">
-                      <img id="drama-banner-preview-img" src="" alt=""
-                        style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 8px;">
-                      <div id="drama-banner-preview-placeholder" style="text-align: center; pointer-events: none;">
-                        <div style="font-size: 28px; margin-bottom: 4px;">🖼️</div>
-                        <div style="font-size: 11px; color: var(--text-muted); line-height: 1.3;">Chưa có ảnh banner (16:9)</div>
-                      </div>
-                    </div>
-
-                    <!-- Upload Controls -->
-                    <div>
-                      <label
-                        style="font-size: 11px; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 5px;">
-                        DÁN LINK ẢNH URL
-                      </label>
-                      <input type="text" id="drama-banner-url-input" placeholder="https://example.com/banner.jpg"
-                        style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 9px 12px; border-radius: 8px; color: #fff; font-size: 12px; font-family: monospace; outline: none;"
-                        oninput="previewDramaBannerUrl(this.value)">
-                    </div>
-                    <div style="display: flex; gap: 8px;">
-                      <input type="file" id="drama-banner-file-input" accept="image/*" style="display: none;"
-                        onchange="previewDramaBannerFile(this)">
-                      <button type="button" class="btn btn-secondary"
-                        style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center; color: var(--accent-gold); border-color: rgba(255,184,0,0.35);"
-                        onclick="document.getElementById('drama-banner-file-input').click()">📁 Tải Ảnh Lên</button>
-                      <button type="button" class="btn btn-secondary"
-                        style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center;"
-                        onclick="removeDramaBanner()">🗑️ Xóa Ảnh</button>
-                    </div>
-                    <div style="font-size: 11px; color: var(--text-muted); line-height: 1.35;">Định dạng JPG, PNG,
-                      WebP • Tỷ lệ ngang 16:9 (Tối đa 2MB) • Dùng hiển thị trên Hero Banner trang chủ</div>
+                  <div style="font-size: 10.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.35;">
+                    JPG, PNG, WebP (≤2MB) • Chọn 1 hoặc 2 ảnh cùng lúc, hệ thống tự xếp vào khung Dọc / Ngang.
                   </div>
                 </div>
 
@@ -5649,17 +5631,15 @@
       renderSelectedChips();
 
       // Nạp sẵn Poster (2:3) & Ảnh nền Hero Banner (16:9) nếu phim đã có dữ liệu
+      const mediaUrlInput = document.getElementById('drama-media-url-input');
+      if (mediaUrlInput) mediaUrlInput.value = '';
       const catalogMovie = (typeof BO_CATALOG_MOVIES !== 'undefined') ? BO_CATALOG_MOVIES.find(m => m.dramaId === dramaId) : null;
       if (catalogMovie && catalogMovie.poster) {
-        const posterUrlInput = document.getElementById('poster-url-input');
-        if (posterUrlInput) posterUrlInput.value = catalogMovie.poster;
         previewPosterUrl(catalogMovie.poster);
       } else {
         removePoster();
       }
       if (catalogMovie && catalogMovie.bannerImage) {
-        const bannerUrlInput = document.getElementById('drama-banner-url-input');
-        if (bannerUrlInput) bannerUrlInput.value = catalogMovie.bannerImage;
         previewDramaBannerUrl(catalogMovie.bannerImage);
       } else {
         removeDramaBanner();
@@ -5714,20 +5694,77 @@
     }
 
     // =========================================================
-    // POSTER UPLOAD FUNCTIONS
+    // UNIFIED DRAMA MEDIA UPLOAD (TỰ NHẬN DIỆN DỌC 2:3 & NGANG 16:9)
     // =========================================================
+    function handleUnifiedMediaFiles(input) {
+      const files = Array.from(input.files || []);
+      if (files.length === 0) return;
+      files.forEach(file => {
+        if (file.size > 2 * 1024 * 1024) {
+          showToast(`File "${file.name}" vượt quá 2MB! Vui lòng chọn file nhỏ hơn.`, 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const dataUrl = e.target.result;
+          const probe = new Image();
+          probe.onload = function () {
+            if (probe.naturalWidth > probe.naturalHeight) {
+              _showDramaBannerPreview(dataUrl);
+              showToast('Đã nhận diện ảnh ngang → gán vào Hero Banner (16:9)', 'success');
+            } else {
+              _showPosterPreview(dataUrl);
+              showToast('Đã nhận diện ảnh dọc → gán vào Poster (2:3)', 'success');
+            }
+          };
+          probe.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+      input.value = '';
+    }
+
+    function handleUnifiedMediaUrl(rawUrl) {
+      const url = (rawUrl || '').trim();
+      if (!url) return;
+      const probe = new Image();
+      probe.onload = function () {
+        if (probe.naturalWidth > probe.naturalHeight) {
+          _showDramaBannerPreview(url);
+          showToast('Đã nhận diện ảnh ngang → gán vào Hero Banner (16:9)', 'success');
+        } else {
+          _showPosterPreview(url);
+          showToast('Đã nhận diện ảnh dọc → gán vào Poster (2:3)', 'success');
+        }
+        const urlInput = document.getElementById('drama-media-url-input');
+        if (urlInput) urlInput.value = '';
+      };
+      probe.onerror = function () {
+        showToast('Không tải được ảnh từ đường link vừa dán!', 'error');
+      };
+      probe.src = url;
+    }
+
+    function removeAllDramaMedia() {
+      removePoster();
+      removeDramaBanner();
+      const urlInput = document.getElementById('drama-media-url-input');
+      const fileInput = document.getElementById('drama-media-file-input');
+      if (urlInput) urlInput.value = '';
+      if (fileInput) fileInput.value = '';
+    }
+
     function previewPosterFile(input) {
       const file = input.files && input.files[0];
       if (!file) return;
       if (file.size > 2 * 1024 * 1024) {
-        alert('⚠️ File ảnh vượt quá 2MB! Vui lòng chọn file nhỏ hơn.');
+        showToast('File ảnh vượt quá 2MB! Vui lòng chọn file nhỏ hơn.', 'error');
         input.value = '';
         return;
       }
       const reader = new FileReader();
       reader.onload = function (e) {
         _showPosterPreview(e.target.result);
-        document.getElementById('poster-url-input').value = '';
       };
       reader.readAsDataURL(file);
     }
@@ -5735,10 +5772,13 @@
     function previewPosterUrl(url) {
       if (!url || !url.trim()) return;
       const img = document.getElementById('poster-preview-img');
+      if (!img) return;
       img.onerror = function () {
         img.style.display = 'none';
-        document.getElementById('poster-preview-placeholder').style.display = 'flex';
-        document.getElementById('poster-preview-box').style.borderColor = '#ff4d6d';
+        const ph = document.getElementById('poster-preview-placeholder');
+        const bx = document.getElementById('poster-preview-box');
+        if (ph) ph.style.display = 'flex';
+        if (bx) bx.style.borderColor = '#ff4d6d';
       };
       _showPosterPreview(url.trim());
     }
@@ -5747,11 +5787,14 @@
       const img = document.getElementById('poster-preview-img');
       const placeholder = document.getElementById('poster-preview-placeholder');
       const box = document.getElementById('poster-preview-box');
+      const rmBtn = document.getElementById('poster-remove-btn');
+      if (!img || !placeholder || !box) return;
       img.src = src;
       img.style.display = 'block';
       placeholder.style.display = 'none';
       box.style.borderColor = 'var(--primary)';
       box.style.borderStyle = 'solid';
+      if (rmBtn) rmBtn.style.display = 'inline-flex';
     }
 
     function toggleDramaStatus(checkbox) {
@@ -5776,19 +5819,14 @@
       const placeholder = document.getElementById('poster-preview-placeholder');
       const box = document.getElementById('poster-preview-box');
       const fileInput = document.getElementById('poster-file-input');
-      const urlInput = document.getElementById('poster-url-input');
-      img.src = '';
-      img.style.display = 'none';
-      placeholder.style.display = 'flex';
-      box.style.borderColor = 'var(--border-color)';
-      box.style.borderStyle = 'dashed';
+      const rmBtn = document.getElementById('poster-remove-btn');
+      if (img) { img.src = ''; img.style.display = 'none'; }
+      if (placeholder) placeholder.style.display = 'flex';
+      if (box) { box.style.borderColor = 'var(--border-color)'; box.style.borderStyle = 'dashed'; }
       if (fileInput) fileInput.value = '';
-      if (urlInput) urlInput.value = '';
+      if (rmBtn) rmBtn.style.display = 'none';
     }
 
-    // =========================================================
-    // DRAMA HERO BANNER (16:9) UPLOAD FUNCTIONS
-    // =========================================================
     function previewDramaBannerFile(input) {
       const file = input.files && input.files[0];
       if (!file) return;
@@ -5808,8 +5846,6 @@
             return;
           }
           _showDramaBannerPreview(dataUrl);
-          const urlInput = document.getElementById('drama-banner-url-input');
-          if (urlInput) urlInput.value = '';
         };
         probe.src = dataUrl;
       };
@@ -5818,7 +5854,7 @@
 
     function previewDramaBannerUrl(url) {
       if (!url || !url.trim()) {
-        removeDramaBanner(false);
+        removeDramaBanner();
         return;
       }
       const img = document.getElementById('drama-banner-preview-img');
@@ -5837,27 +5873,27 @@
       const img = document.getElementById('drama-banner-preview-img');
       const placeholder = document.getElementById('drama-banner-preview-placeholder');
       const box = document.getElementById('drama-banner-preview-box');
+      const rmBtn = document.getElementById('drama-banner-remove-btn');
       if (!img || !placeholder || !box) return;
       img.src = src;
       img.style.display = 'block';
       placeholder.style.display = 'none';
       box.style.borderColor = 'var(--primary)';
       box.style.borderStyle = 'solid';
+      if (rmBtn) rmBtn.style.display = 'inline-flex';
     }
 
-    function removeDramaBanner(clearInputs = true) {
+    function removeDramaBanner() {
       const img = document.getElementById('drama-banner-preview-img');
       const placeholder = document.getElementById('drama-banner-preview-placeholder');
       const box = document.getElementById('drama-banner-preview-box');
+      const fileInput = document.getElementById('drama-banner-file-input');
+      const rmBtn = document.getElementById('drama-banner-remove-btn');
       if (img) { img.src = ''; img.style.display = 'none'; }
       if (placeholder) placeholder.style.display = 'flex';
       if (box) { box.style.borderColor = 'var(--border-color)'; box.style.borderStyle = 'dashed'; }
-      if (clearInputs) {
-        const fileInput = document.getElementById('drama-banner-file-input');
-        const urlInput = document.getElementById('drama-banner-url-input');
-        if (fileInput) fileInput.value = '';
-        if (urlInput) urlInput.value = '';
-      }
+      if (fileInput) fileInput.value = '';
+      if (rmBtn) rmBtn.style.display = 'none';
     }
 
     function toggleDramaFormat(format) {
