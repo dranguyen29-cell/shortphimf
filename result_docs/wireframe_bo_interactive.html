@@ -4811,7 +4811,7 @@
         <!-- STEP 3: BANNER IMAGE (GIỐNG BÊN TẠO PHIM) -->
         <div style="margin-bottom: 6px;">
           <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
-            3. ẢNH NỀN HERO BANNER (16:9)
+            3. ẢNH NỀN HERO BANNER (16:9) *
           </label>
           <div style="display: flex; gap: 16px; align-items: flex-start;">
             <!-- Preview Box 16:9 -->
@@ -4843,10 +4843,6 @@
                 <button type="button" class="btn btn-secondary"
                   style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center; color: var(--accent-gold); border-color: rgba(255,184,0,0.35);"
                   onclick="document.getElementById('hero-banner-file-input').click()">📁 Tải Ảnh Lên</button>
-                <button type="button" class="btn btn-secondary"
-                  style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center;"
-                  title="Dùng ảnh mặc định của phim"
-                  onclick="useSelectedMovieBannerImage()">🎬 Ảnh mặc định</button>
                 <button type="button" class="btn btn-secondary"
                   style="font-size: 11px; padding: 6px 10px; justify-content: center;"
                   onclick="removeHeroBannerImage()">🗑️ Xóa Ảnh</button>
@@ -7662,9 +7658,7 @@
         selectedModalDramaId = unusedMovie ? unusedMovie.dramaId : null;
         modalTitle.textContent = '➕ Thêm Hero Banner Mới';
         populateHeroBadgeOptions('');
-        const defaultImg = unusedMovie ? unusedMovie.bannerImage : '';
-        imageInput.value = defaultImg;
-        previewHeroBannerUrl(defaultImg);
+        removeHeroBannerImage(true);
       }
 
       renderHeroMoviePicker('');
@@ -7732,10 +7726,6 @@
       }
 
       selectedModalDramaId = dramaId;
-      const imageInput = document.getElementById('hero-form-image');
-      if (imageInput) imageInput.value = movie.bannerImage;
-      previewHeroBannerUrl(movie.bannerImage);
-
       renderHeroMoviePicker(document.getElementById('hero-movie-search-input')?.value || '');
     }
 
@@ -7761,9 +7751,19 @@
       }
       const reader = new FileReader();
       reader.onload = (e) => {
-        _showHeroBannerPreview(e.target.result);
-        const imageInput = document.getElementById('hero-form-image');
-        if (imageInput) imageInput.value = '';
+        const dataUrl = e.target.result;
+        const probe = new Image();
+        probe.onload = () => {
+          if (probe.naturalWidth <= probe.naturalHeight) {
+            showToast('Ảnh tải lên phải có tỉ lệ ngang (khuyến nghị 16:9), không dùng ảnh dọc hoặc vuông!', 'error');
+            input.value = '';
+            return;
+          }
+          _showHeroBannerPreview(dataUrl);
+          const imageInput = document.getElementById('hero-form-image');
+          if (imageInput) imageInput.value = '';
+        };
+        probe.src = dataUrl;
       };
       reader.readAsDataURL(file);
     }
@@ -7783,16 +7783,6 @@
         if (bx) bx.style.borderColor = '#ff4d6d';
       };
       _showHeroBannerPreview(url.trim());
-    }
-
-    function useSelectedMovieBannerImage() {
-      const movie = BO_CATALOG_MOVIES.find(m => m.dramaId === selectedModalDramaId);
-      if (!movie) return;
-      const imageInput = document.getElementById('hero-form-image');
-      const fileInput = document.getElementById('hero-banner-file-input');
-      if (fileInput) fileInput.value = '';
-      if (imageInput) imageInput.value = movie.bannerImage;
-      previewHeroBannerUrl(movie.bannerImage);
     }
 
     function removeHeroBannerImage(clearInputs = true) {
@@ -7828,7 +7818,11 @@
       const desc = movie.desc;
       const previewImgEl = document.getElementById('hero-banner-preview-img');
       const uploadedSrc = (previewImgEl && previewImgEl.style.display !== 'none' && previewImgEl.getAttribute('src')) ? previewImgEl.getAttribute('src') : '';
-      const image = document.getElementById('hero-form-image')?.value.trim() || uploadedSrc || movie.bannerImage;
+      const image = document.getElementById('hero-form-image')?.value.trim() || uploadedSrc;
+      if (!image) {
+        showToast('Vui lòng tải lên ảnh nền Hero Banner tỉ lệ ngang (16:9)!', 'error');
+        return;
+      }
 
       if (editId) {
         const currentIdx = boHeroBanners.findIndex(b => b.id === editId);
