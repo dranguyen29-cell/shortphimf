@@ -2747,7 +2747,7 @@
                 <div style="margin-bottom: 18px;">
                   <label
                     style="font-size: 12.5px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
-                    POSTER ĐẠI DIỆN PHIM
+                    POSTER ĐẠI DIỆN PHIM (DỌC 2:3)
                   </label>
                   <div style="display: flex; gap: 16px; align-items: flex-start;">
                     <!-- Preview Box -->
@@ -2791,6 +2791,51 @@
                       <div>
                       </div>
                     </div>
+                  </div>
+                </div>
+
+                <!-- ẢNH NỀN HERO BANNER (NGANG 16:9) -->
+                <div style="margin-bottom: 18px;">
+                  <label
+                    style="font-size: 12.5px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
+                    ẢNH NỀN HERO BANNER TRANG CHỦ (NGANG 16:9)
+                  </label>
+                  <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Preview Box 16:9 -->
+                    <div id="drama-banner-preview-box"
+                      style="width: 100%; aspect-ratio: 16 / 9; max-height: 155px; border-radius: 10px; border: 2px dashed var(--border-color); background: var(--bg-main); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; transition: border-color 0.2s; cursor: pointer;"
+                      onclick="document.getElementById('drama-banner-file-input').click()"
+                      title="Bấm để tải ảnh Hero Banner (16:9) từ máy tính">
+                      <img id="drama-banner-preview-img" src="" alt=""
+                        style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 8px;">
+                      <div id="drama-banner-preview-placeholder" style="text-align: center; pointer-events: none;">
+                        <div style="font-size: 28px; margin-bottom: 4px;">🖼️</div>
+                        <div style="font-size: 11px; color: var(--text-muted); line-height: 1.3;">Chưa có ảnh banner (16:9)</div>
+                      </div>
+                    </div>
+
+                    <!-- Upload Controls -->
+                    <div>
+                      <label
+                        style="font-size: 11px; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 5px;">
+                        DÁN LINK ẢNH URL
+                      </label>
+                      <input type="text" id="drama-banner-url-input" placeholder="https://example.com/banner.jpg"
+                        style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 9px 12px; border-radius: 8px; color: #fff; font-size: 12px; font-family: monospace; outline: none;"
+                        oninput="previewDramaBannerUrl(this.value)">
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                      <input type="file" id="drama-banner-file-input" accept="image/*" style="display: none;"
+                        onchange="previewDramaBannerFile(this)">
+                      <button type="button" class="btn btn-secondary"
+                        style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center; color: var(--accent-gold); border-color: rgba(255,184,0,0.35);"
+                        onclick="document.getElementById('drama-banner-file-input').click()">📁 Tải Ảnh Lên</button>
+                      <button type="button" class="btn btn-secondary"
+                        style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center;"
+                        onclick="removeDramaBanner()">🗑️ Xóa Ảnh</button>
+                    </div>
+                    <div style="font-size: 11px; color: var(--text-muted); line-height: 1.35;">Định dạng JPG, PNG,
+                      WebP • Tỷ lệ ngang 16:9 (Tối đa 2MB) • Dùng hiển thị trên Hero Banner trang chủ</div>
                   </div>
                 </div>
 
@@ -4798,7 +4843,7 @@
         </div>
 
         <!-- STEP 2: CONFIGURE BANNER METADATA -->
-        <div style="margin-bottom: 14px;">
+        <div style="margin-bottom: 6px;">
           <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
             2. NHÃN NỔI BẬT
           </label>
@@ -4806,50 +4851,6 @@
             style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 10px; color: #fff; font-size: 13px; outline: none; cursor: pointer;">
             <!-- Synced from Quản Lý Danh Mục -->
           </select>
-        </div>
-
-        <!-- STEP 3: BANNER IMAGE (GIỐNG BÊN TẠO PHIM) -->
-        <div style="margin-bottom: 6px;">
-          <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
-            3. ẢNH NỀN HERO BANNER (16:9) *
-          </label>
-          <div style="display: flex; gap: 16px; align-items: flex-start;">
-            <!-- Preview Box 16:9 -->
-            <div id="hero-banner-preview-box"
-              style="width: 214px; height: 120px; border-radius: 10px; border: 2px dashed var(--border-color); background: var(--bg-main); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; position: relative; transition: border-color 0.2s; cursor: pointer;"
-              onclick="document.getElementById('hero-banner-file-input').click()"
-              title="Bấm để tải ảnh Hero Banner từ máy tính">
-              <img id="hero-banner-preview-img" src="" alt=""
-                style="width: 100%; height: 100%; object-fit: cover; display: none; border-radius: 8px;">
-              <div id="hero-banner-preview-placeholder" style="text-align: center; pointer-events: none;">
-                <div style="font-size: 28px; margin-bottom: 4px;">🖼️</div>
-                <div style="font-size: 11px; color: var(--text-muted); line-height: 1.3;">Chưa có<br>ảnh banner</div>
-              </div>
-            </div>
-
-            <!-- Upload & URL Controls -->
-            <div style="flex: 1; height: 120px; display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <label style="font-size: 11px; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 5px;">
-                  DÁN LINK ẢNH URL
-                </label>
-                <input type="text" id="hero-form-image" placeholder="https://example.com/banner.jpg"
-                  style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 9px 12px; border-radius: 8px; color: #fff; font-size: 12px; font-family: monospace; outline: none;"
-                  oninput="previewHeroBannerUrl(this.value)">
-              </div>
-              <div style="display: flex; gap: 8px;">
-                <input type="file" id="hero-banner-file-input" accept="image/*" style="display: none;"
-                  onchange="previewHeroBannerFile(this)">
-                <button type="button" class="btn btn-secondary"
-                  style="font-size: 11px; padding: 6px 10px; flex: 1; justify-content: center; color: var(--accent-gold); border-color: rgba(255,184,0,0.35);"
-                  onclick="document.getElementById('hero-banner-file-input').click()">📁 Tải Ảnh Lên</button>
-                <button type="button" class="btn btn-secondary"
-                  style="font-size: 11px; padding: 6px 10px; justify-content: center;"
-                  onclick="removeHeroBannerImage()">🗑️ Xóa Ảnh</button>
-              </div>
-              <div style="font-size: 11px; color: var(--text-muted); line-height: 1.35;">Định dạng JPG, PNG, WebP • Tỷ lệ ngang 16:9 (Tối đa 2MB)</div>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -5595,6 +5596,9 @@
       if (typeof removePoster === 'function') {
         removePoster();
       }
+      if (typeof removeDramaBanner === 'function') {
+        removeDramaBanner();
+      }
 
       selectedCategories = [];
       renderSelectedChips();
@@ -5643,6 +5647,23 @@
         selectedCategories = [...categories];
       }
       renderSelectedChips();
+
+      // Nạp sẵn Poster (2:3) & Ảnh nền Hero Banner (16:9) nếu phim đã có dữ liệu
+      const catalogMovie = (typeof BO_CATALOG_MOVIES !== 'undefined') ? BO_CATALOG_MOVIES.find(m => m.dramaId === dramaId) : null;
+      if (catalogMovie && catalogMovie.poster) {
+        const posterUrlInput = document.getElementById('poster-url-input');
+        if (posterUrlInput) posterUrlInput.value = catalogMovie.poster;
+        previewPosterUrl(catalogMovie.poster);
+      } else {
+        removePoster();
+      }
+      if (catalogMovie && catalogMovie.bannerImage) {
+        const bannerUrlInput = document.getElementById('drama-banner-url-input');
+        if (bannerUrlInput) bannerUrlInput.value = catalogMovie.bannerImage;
+        previewDramaBannerUrl(catalogMovie.bannerImage);
+      } else {
+        removeDramaBanner();
+      }
 
       // Cấu hình dữ liệu các tập phim của bộ phim đang sửa
       currentDramaSeasons = {
@@ -5763,6 +5784,80 @@
       box.style.borderStyle = 'dashed';
       if (fileInput) fileInput.value = '';
       if (urlInput) urlInput.value = '';
+    }
+
+    // =========================================================
+    // DRAMA HERO BANNER (16:9) UPLOAD FUNCTIONS
+    // =========================================================
+    function previewDramaBannerFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('File ảnh vượt quá 2MB! Vui lòng chọn file nhỏ hơn.', 'error');
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        const probe = new Image();
+        probe.onload = function () {
+          if (probe.naturalWidth <= probe.naturalHeight) {
+            showToast('Ảnh Hero Banner phải có tỷ lệ ngang (khuyến nghị 16:9), không dùng ảnh dọc hoặc vuông!', 'error');
+            input.value = '';
+            return;
+          }
+          _showDramaBannerPreview(dataUrl);
+          const urlInput = document.getElementById('drama-banner-url-input');
+          if (urlInput) urlInput.value = '';
+        };
+        probe.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function previewDramaBannerUrl(url) {
+      if (!url || !url.trim()) {
+        removeDramaBanner(false);
+        return;
+      }
+      const img = document.getElementById('drama-banner-preview-img');
+      if (!img) return;
+      img.onerror = function () {
+        img.style.display = 'none';
+        const ph = document.getElementById('drama-banner-preview-placeholder');
+        const bx = document.getElementById('drama-banner-preview-box');
+        if (ph) ph.style.display = 'flex';
+        if (bx) bx.style.borderColor = '#ff4d6d';
+      };
+      _showDramaBannerPreview(url.trim());
+    }
+
+    function _showDramaBannerPreview(src) {
+      const img = document.getElementById('drama-banner-preview-img');
+      const placeholder = document.getElementById('drama-banner-preview-placeholder');
+      const box = document.getElementById('drama-banner-preview-box');
+      if (!img || !placeholder || !box) return;
+      img.src = src;
+      img.style.display = 'block';
+      placeholder.style.display = 'none';
+      box.style.borderColor = 'var(--primary)';
+      box.style.borderStyle = 'solid';
+    }
+
+    function removeDramaBanner(clearInputs = true) {
+      const img = document.getElementById('drama-banner-preview-img');
+      const placeholder = document.getElementById('drama-banner-preview-placeholder');
+      const box = document.getElementById('drama-banner-preview-box');
+      if (img) { img.src = ''; img.style.display = 'none'; }
+      if (placeholder) placeholder.style.display = 'flex';
+      if (box) { box.style.borderColor = 'var(--border-color)'; box.style.borderStyle = 'dashed'; }
+      if (clearInputs) {
+        const fileInput = document.getElementById('drama-banner-file-input');
+        const urlInput = document.getElementById('drama-banner-url-input');
+        if (fileInput) fileInput.value = '';
+        if (urlInput) urlInput.value = '';
+      }
     }
 
     function toggleDramaFormat(format) {
@@ -5898,6 +5993,30 @@
 
       tbody.insertBefore(newRow, tbody.firstChild);
       reindexDramaRows();
+
+      // Đồng bộ phim mới (kèm Poster 2:3 & Ảnh nền Hero Banner 16:9) vào danh mục chọn Hero Banner
+      if (typeof BO_CATALOG_MOVIES !== 'undefined') {
+        const posterImgEl = document.getElementById('poster-preview-img');
+        const posterSrc = (posterImgEl && posterImgEl.style.display !== 'none' && posterImgEl.getAttribute('src'))
+          ? posterImgEl.getAttribute('src')
+          : (document.getElementById('poster-url-input')?.value.trim() || '');
+        const bannerImgEl = document.getElementById('drama-banner-preview-img');
+        const bannerSrc = (bannerImgEl && bannerImgEl.style.display !== 'none' && bannerImgEl.getAttribute('src'))
+          ? bannerImgEl.getAttribute('src')
+          : (document.getElementById('drama-banner-url-input')?.value.trim() || '');
+        const descText = document.getElementById('input-drama-description')?.value.trim() || `Bộ phim "${title}" với tình tiết kịch tính, hấp dẫn.`;
+        BO_CATALOG_MOVIES.unshift({
+          dramaId: newRowId,
+          title: title,
+          episodes: isSeries ? `${totalEpisodes} Tập` : '1 Tập',
+          rating: 4.9,
+          genres: selectedCategories.length > 0 ? selectedCategories.join(' • ') : 'Ngôn Tình',
+          status: isPublished ? 'published' : 'draft',
+          poster: posterSrc,
+          bannerImage: bannerSrc,
+          desc: descText
+        });
+      }
 
       // Hiển thị Toast thông báo nhẹ nhàng (không dùng popup alert chặn người dùng)
       if (isPublished) {
@@ -7636,11 +7755,8 @@
       const editIdInput = document.getElementById('hero-form-edit-id');
       const modalTitle = document.getElementById('modal-hero-banner-title');
       const searchInput = document.getElementById('hero-movie-search-input');
-      const imageInput = document.getElementById('hero-form-image');
-      const fileInput = document.getElementById('hero-banner-file-input');
 
       if (searchInput) searchInput.value = '';
-      if (fileInput) fileInput.value = '';
 
       if (bannerId) {
         const item = boHeroBanners.find(b => b.id === bannerId);
@@ -7650,15 +7766,12 @@
         selectedModalDramaId = item.dramaId;
         modalTitle.textContent = `✏️ Chỉnh Sửa Hero Banner #${idx + 1}`;
         populateHeroBadgeOptions(item.badge || '');
-        imageInput.value = item.image || '';
-        previewHeroBannerUrl(item.image || '');
       } else {
         editIdInput.value = '';
         const unusedMovie = BO_CATALOG_MOVIES.find(m => m.status === 'published' && !boHeroBanners.some(b => b.dramaId === m.dramaId));
         selectedModalDramaId = unusedMovie ? unusedMovie.dramaId : null;
         modalTitle.textContent = '➕ Thêm Hero Banner Mới';
         populateHeroBadgeOptions('');
-        removeHeroBannerImage(true);
       }
 
       renderHeroMoviePicker('');
@@ -7816,11 +7929,9 @@
 
       const badge = document.getElementById('hero-form-badge')?.value.trim() || '🔥 PHIM NỔI BẬT';
       const desc = movie.desc;
-      const previewImgEl = document.getElementById('hero-banner-preview-img');
-      const uploadedSrc = (previewImgEl && previewImgEl.style.display !== 'none' && previewImgEl.getAttribute('src')) ? previewImgEl.getAttribute('src') : '';
-      const image = document.getElementById('hero-form-image')?.value.trim() || uploadedSrc;
+      const image = movie.bannerImage || movie.poster || '';
       if (!image) {
-        showToast('Vui lòng tải lên ảnh nền Hero Banner tỉ lệ ngang (16:9)!', 'error');
+        showToast(`Phim "${movie.title}" chưa có Ảnh nền Hero Banner (16:9). Vui lòng cập nhật trong mục Chỉnh Sửa Phim!`, 'error');
         return;
       }
 
