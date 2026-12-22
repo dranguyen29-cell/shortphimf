@@ -4815,26 +4815,33 @@
           </div>
         </div>
 
-        <!-- STEP 2: TAG (QUẢN LÝ ĐỘC LẬP TẠI ĐÂY, KHÔNG SYNC TỪ DANH MỤC) -->
+        <!-- STEP 2: TAG (DROPDOWN LIST CÓ DẤU + THÊM TAG BÊN TRONG) -->
         <div style="margin-bottom: 16px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
-            <label style="font-size: 12px; color: var(--text-muted); font-weight: 700;">
-              2. TAG
-            </label>
-            <span style="font-size: 11px; color: var(--text-muted);">Bấm để chọn • Bấm ✕ để xóa tag</span>
-          </div>
+          <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+            2. TAG
+          </label>
           <input type="hidden" id="hero-form-badge" value="">
-          <div id="hero-tag-chips-list"
-            style="display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; padding: 10px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 10px; min-height: 46px;">
-            <!-- Dynamically rendered hero tags -->
-          </div>
-          <div style="display: flex; gap: 8px;">
-            <input type="text" id="hero-new-tag-input" placeholder="Nhập tên tag mới (VD: 🔥 Độc Quyền, ⚡ Top 1)..."
-              onkeydown="if(event.key==='Enter'){event.preventDefault(); addHeroTag();}"
-              style="flex: 1; background: var(--bg-main); border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 8px; color: #fff; font-size: 12px; outline: none;">
-            <button type="button" class="btn btn-secondary"
-              style="font-size: 12px; padding: 8px 14px; color: var(--accent-gold); border-color: rgba(255,184,0,0.35); white-space: nowrap;"
-              onclick="addHeroTag()">＋ Thêm Tag</button>
+          <div class="multi-select-container" id="hero-tag-dropdown-container">
+            <div class="multi-select-display-box" id="hero-tag-display-box"
+              onclick="toggleHeroTagDropdown(event)"
+              style="min-height: 42px; padding: 9px 12px; border-radius: 10px; justify-content: space-between;">
+              <span id="hero-tag-selected-label" style="font-size: 13px; font-weight: 600; color: #fff;">Chọn tag...</span>
+              <span style="color: var(--text-muted); font-size: 11px;">▼</span>
+            </div>
+            <div class="multi-select-popover" id="hero-tag-popover" style="width: 100%; z-index: 1200;">
+              <div class="multi-select-items-list" id="hero-tag-chips-list" style="max-height: 185px;">
+                <!-- Dynamically rendered hero tags -->
+              </div>
+              <div style="padding: 8px 10px; border-top: 1px solid var(--border-color); background: rgba(0, 0, 0, 0.25); display: flex; gap: 6px; align-items: center;"
+                onclick="event.stopPropagation()">
+                <input type="text" id="hero-new-tag-input" placeholder="Thêm tag mới (VD: 🔥 Độc Quyền)..."
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); addHeroTag();}"
+                  style="flex: 1; background: var(--bg-main); border: 1px solid var(--border-color); padding: 7px 10px; border-radius: 8px; color: #fff; font-size: 12px; outline: none;">
+                <button type="button" onclick="addHeroTag()"
+                  title="Thêm tag mới"
+                  style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,184,0,0.4); background: rgba(255,184,0,0.14); color: var(--accent-gold); font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">＋</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -7847,9 +7854,34 @@
       } catch (e) {}
     }
 
+    function toggleHeroTagDropdown(e) {
+      if (e) e.stopPropagation();
+      const popover = document.getElementById('hero-tag-popover');
+      const box = document.getElementById('hero-tag-display-box');
+      if (!popover) return;
+      const willOpen = !popover.classList.contains('active');
+      popover.classList.toggle('active', willOpen);
+      if (box) box.classList.toggle('active', willOpen);
+    }
+
+    function closeHeroTagDropdown() {
+      const popover = document.getElementById('hero-tag-popover');
+      const box = document.getElementById('hero-tag-display-box');
+      if (popover) popover.classList.remove('active');
+      if (box) box.classList.remove('active');
+    }
+
+    document.addEventListener('click', function (e) {
+      const container = document.getElementById('hero-tag-dropdown-container');
+      if (container && !container.contains(e.target)) {
+        closeHeroTagDropdown();
+      }
+    });
+
     function populateHeroBadgeOptions(selectedVal = '') {
       if (boHeroTags.length === 0) loadBoHeroTags();
       const hiddenInput = document.getElementById('hero-form-badge');
+      const selectedLabel = document.getElementById('hero-tag-selected-label');
       const container = document.getElementById('hero-tag-chips-list');
       if (!hiddenInput || !container) return;
 
@@ -7862,21 +7894,29 @@
         ? selectedVal
         : (boHeroTags[0] || '');
       hiddenInput.value = activeVal;
+      if (selectedLabel) {
+        selectedLabel.textContent = activeVal || 'Chọn tag...';
+        selectedLabel.style.color = activeVal ? '#fff' : 'var(--text-muted)';
+      }
 
       if (boHeroTags.length === 0) {
-        container.innerHTML = `<span style="font-size: 12px; color: var(--text-muted);">Chưa có tag nào. Hãy thêm tag mới bên dưới.</span>`;
+        container.innerHTML = `<div style="padding: 10px; text-align: center; font-size: 12px; color: var(--text-muted);">Chưa có tag nào. Nhập tên tag bên dưới và bấm ＋ để tạo.</div>`;
         return;
       }
 
       container.innerHTML = boHeroTags.map((tag, idx) => {
         const isSelected = tag === activeVal;
         return `
-          <div onclick="selectHeroTag(${idx})"
-            style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; border: 1px solid ${isSelected ? 'var(--primary)' : 'var(--border-color)'}; background: ${isSelected ? 'rgba(255,42,95,0.22)' : 'rgba(255,255,255,0.04)'}; color: ${isSelected ? '#fff' : 'var(--text-sub)'};">
-            <span>${escapeHeroHtml(tag)}</span>
-            <button type="button" onclick="event.stopPropagation(); deleteHeroTag(${idx});"
-              title="Xóa tag này"
-              style="background: rgba(255,255,255,0.1); border: none; color: var(--text-muted); width: 16px; height: 16px; border-radius: 50%; font-size: 10px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">✕</button>
+          <div class="dropdown-category-item ${isSelected ? 'selected' : ''}" onclick="selectHeroTag(${idx})">
+            <span style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+              <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHeroHtml(tag)}</span>
+            </span>
+            <span style="display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;">
+              ${isSelected ? '<span style="color: var(--accent-green); font-size: 11px;">✓</span>' : ''}
+              <button type="button" onclick="event.stopPropagation(); deleteHeroTag(${idx});"
+                title="Xóa tag này"
+                style="background: rgba(255,255,255,0.08); border: none; color: var(--text-muted); width: 18px; height: 18px; border-radius: 50%; font-size: 10px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">✕</button>
+            </span>
           </div>
         `;
       }).join('');
@@ -7886,6 +7926,7 @@
       const tag = boHeroTags[idx];
       if (!tag) return;
       populateHeroBadgeOptions(tag);
+      closeHeroTagDropdown();
     }
 
     function addHeroTag() {
@@ -7900,6 +7941,7 @@
         const existing = boHeroTags.find(t => t.toLowerCase() === val.toLowerCase());
         populateHeroBadgeOptions(existing);
         if (input) input.value = '';
+        closeHeroTagDropdown();
         showToast(`Tag "${existing}" đã tồn tại và đã được chọn!`, 'success');
         return;
       }
@@ -7907,6 +7949,7 @@
       saveBoHeroTags();
       if (input) input.value = '';
       populateHeroBadgeOptions(val);
+      closeHeroTagDropdown();
       showToast(`Đã thêm tag "${val}"!`, 'success');
     }
 
