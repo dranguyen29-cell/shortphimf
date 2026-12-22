@@ -3445,7 +3445,7 @@
               <table class="data-table" style="table-layout: fixed; width: 100%;">
                 <thead>
                   <tr>
-                    <th style="width: 9%;">Vị Trí</th>
+                    <th style="width: 9%;">Thứ Tự</th>
                     <th style="width: 19%;">Ảnh Banner (16:9)</th>
                     <th style="width: 30%;">Thông Tin Phim</th>
                     <th style="width: 17%;">Tag</th>
@@ -7652,10 +7652,8 @@
               ondragend="handleHeroDragEnd(event, this)">
               <td>
                 <div class="stt-cell">
-                  <span class="drag-handle" title="Kéo thả chuột để sắp xếp vị trí">⠿</span>
-                  <button type="button" class="hero-pos-badge ${realIdx === 0 ? 'pos-1' : ''}"
-                    onclick="startInlineHeroPosEdit('${b.id}', this)"
-                    title="Bấm vào số để nhập nhanh vị trí mới (VD: 1)">#${realIdx + 1}</button>
+                  <span class="drag-handle" title="Kéo thả chuột để sắp xếp thứ tự hiển thị">⠿</span>
+                  <strong style="color: #fff;">#${realIdx + 1}</strong>
                 </div>
               </td>
               <td>
