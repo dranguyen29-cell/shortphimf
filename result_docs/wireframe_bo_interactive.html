@@ -1938,6 +1938,10 @@
           <span class="icon">🖼️</span>
           <span>Quản Lý Hero Banner</span>
         </a>
+        <a class="menu-item" id="menu-tags" onclick="switchView('view-tags', this)">
+          <span class="icon">🔖</span>
+          <span>Quản Lý Tag</span>
+        </a>
         <a class="menu-item" onclick="switchView('view-reports', this)">
           <span class="icon">📈</span>
           <span>Quản Lý Báo Cáo</span>
@@ -3462,6 +3466,54 @@
         </section>
 
 
+        <!-- VIEW 3.3: TAG MANAGER (ĐỒNG BỘ SANG HERO BANNER) -->
+        <section id="view-tags" class="view-section">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">🔖 Quản Lý Tag</h1>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-primary" onclick="openTagFormModal(null)">➕ Tạo Tag Mới</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-title">
+              <span>🔖 Danh Sách Tag</span>
+              <span class="badge badge-published" id="tags-count-badge">5 Tag Đang Hoạt Động</span>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center;">
+              <input type="text" id="tag-search-input" oninput="renderTagsTable()"
+                placeholder="🔍 Tìm tên tag..."
+                style="width: 260px; background: var(--bg-main); border: 1px solid var(--border-color); padding: 9px 14px; border-radius: 10px; color: #fff; font-size: 13px; outline: none;">
+              <select id="tag-status-filter" onchange="renderTagsTable()"
+                style="background: var(--bg-main); border: 1px solid var(--border-color); padding: 9px 14px; border-radius: 10px; color: #fff; font-size: 13px; outline: none; cursor: pointer;">
+                <option value="all">▼ Tất cả trạng thái</option>
+                <option value="active">🟢 Đang hiển thị</option>
+                <option value="inactive">⚪ Tạm ẩn</option>
+              </select>
+            </div>
+
+            <div class="data-table-wrapper">
+              <table class="data-table" style="table-layout: fixed; width: 100%;">
+                <thead>
+                  <tr>
+                    <th style="width: 10%;">STT</th>
+                    <th style="width: 48%;">Tên Tag</th>
+                    <th style="width: 24%;">Trạng Thái</th>
+                    <th style="width: 18%; text-align: right;">Hành Động</th>
+                  </tr>
+                </thead>
+                <tbody id="tags-table-tbody">
+                  <!-- Dynamically rendered -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
         <!-- VIEW 3.5: DETAILED REPORTS & ANALYTICS -->
         <section id="view-reports" class="view-section">
           <div class="page-header">
@@ -4815,34 +4867,15 @@
           </div>
         </div>
 
-        <!-- STEP 2: TAG (DROPDOWN LIST CÓ DẤU + THÊM TAG BÊN TRONG) -->
+        <!-- STEP 2: TAG (ĐỒNG BỘ TỪ MENU QUẢN LÝ TAG) -->
         <div style="margin-bottom: 16px;">
           <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
             2. TAG
           </label>
-          <input type="hidden" id="hero-form-badge" value="">
-          <div class="multi-select-container" id="hero-tag-dropdown-container">
-            <div class="multi-select-display-box" id="hero-tag-display-box"
-              onclick="toggleHeroTagDropdown(event)"
-              style="min-height: 42px; padding: 9px 12px; border-radius: 10px; justify-content: space-between;">
-              <span id="hero-tag-selected-label" style="font-size: 13px; font-weight: 600; color: #fff;">Chọn tag...</span>
-              <span style="color: var(--text-muted); font-size: 11px;">▼</span>
-            </div>
-            <div class="multi-select-popover" id="hero-tag-popover" style="width: 100%; z-index: 1200;">
-              <div class="multi-select-items-list" id="hero-tag-chips-list" style="max-height: 185px;">
-                <!-- Dynamically rendered hero tags -->
-              </div>
-              <div style="padding: 8px 10px; border-top: 1px solid var(--border-color); background: rgba(0, 0, 0, 0.25); display: flex; gap: 6px; align-items: center;"
-                onclick="event.stopPropagation()">
-                <input type="text" id="hero-new-tag-input" placeholder="Thêm tag mới (VD: 🔥 Độc Quyền)..."
-                  onkeydown="if(event.key==='Enter'){event.preventDefault(); addHeroTag();}"
-                  style="flex: 1; background: var(--bg-main); border: 1px solid var(--border-color); padding: 7px 10px; border-radius: 8px; color: #fff; font-size: 12px; outline: none;">
-                <button type="button" onclick="addHeroTag()"
-                  title="Thêm tag mới"
-                  style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(255,184,0,0.4); background: rgba(255,184,0,0.14); color: var(--accent-gold); font-size: 16px; font-weight: 800; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">＋</button>
-              </div>
-            </div>
-          </div>
+          <select id="hero-form-badge"
+            style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 10px 12px; border-radius: 10px; color: #fff; font-size: 13px; outline: none; cursor: pointer;">
+            <!-- Synced from Quản Lý Tag -->
+          </select>
         </div>
 
         <!-- STEP 3: ẢNH NỀN HERO BANNER (NGANG 16:9) -->
@@ -4893,6 +4926,48 @@
       <div class="modal-footer" style="flex-shrink: 0;">
         <button class="btn btn-secondary" onclick="closeModal('modal-hero-banner')">Hủy Bỏ</button>
         <button class="btn btn-primary" onclick="saveHeroBannerForm()">💾 LƯU HERO BANNER</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL 7: TẠO / CHỈNH SỬA TAG -->
+  <div id="modal-tag-form" class="modal-overlay">
+    <div class="modal-content" style="width: 500px; max-width: 92vw;">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-tag-form-title">➕ Tạo Tag Mới</div>
+        <button class="close-modal-btn" onclick="closeModal('modal-tag-form')">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="tag-form-edit-id" value="">
+        <div style="margin-bottom: 16px;">
+          <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px;">
+            TÊN TAG *
+          </label>
+          <input type="text" id="tag-form-name" placeholder="Ví dụ: 🔥 Hot Nhất, ⚡ Mới Ra Mắt, 👑 Độc Quyền..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault(); saveTagForm();}"
+            style="width: 100%; background: var(--bg-main); border: 1px solid var(--border-color); padding: 10px 14px; border-radius: 10px; color: #fff; font-size: 13px; outline: none;">
+        </div>
+
+        <div>
+          <label style="font-size: 12px; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 8px;">
+            TRẠNG THÁI
+          </label>
+          <div style="display: flex; gap: 20px;">
+            <label style="font-size: 13px; color: #fff; cursor: pointer;">
+              <input type="radio" name="tag_form_status" id="tag-status-active" value="active" checked> 🟢 Hiển thị
+            </label>
+            <label style="font-size: 13px; color: #fff; cursor: pointer;">
+              <input type="radio" name="tag_form_status" id="tag-status-inactive" value="inactive"> ⚪ Tạm ẩn
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('modal-tag-form')">Hủy Bỏ</button>
+        <button class="btn btn-primary" onclick="saveTagForm()">💾 Lưu Tag</button>
       </div>
     </div>
   </div>
@@ -7816,13 +7891,13 @@
       input.select();
     }
 
-    const HERO_TAGS_STORAGE_KEY = 'vipshort_hero_tags_v1';
+    const HERO_TAGS_STORAGE_KEY = 'vipshort_hero_tags_v2';
     const DEFAULT_HERO_TAGS = [
-      '🔥 Hot Nhất',
-      '⚡ Mới Ra Mắt',
-      '👑 Độc Quyền',
-      '💎 Đề Xuất',
-      '🎬 Xu Hướng'
+      { id: 'TAG-101', name: '🔥 Hot Nhất', active: true },
+      { id: 'TAG-102', name: '⚡ Mới Ra Mắt', active: true },
+      { id: 'TAG-103', name: '👑 Độc Quyền', active: true },
+      { id: 'TAG-104', name: '💎 Đề Xuất', active: true },
+      { id: 'TAG-105', name: '🎬 Xu Hướng', active: true }
     ];
     let boHeroTags = [];
 
@@ -7832,12 +7907,15 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            boHeroTags = parsed;
-            return;
+            boHeroTags = parsed.map((item, i) => typeof item === 'string'
+              ? { id: `TAG-${200 + i}`, name: item, active: true }
+              : { id: item.id || `TAG-${200 + i}`, name: item.name || '', active: item.active !== false }
+            ).filter(t => t.name);
+            if (boHeroTags.length > 0) return;
           }
         }
       } catch (e) {}
-      boHeroTags = [...DEFAULT_HERO_TAGS];
+      boHeroTags = DEFAULT_HERO_TAGS.map(t => ({ ...t }));
     }
 
     function saveBoHeroTags() {
@@ -7846,113 +7924,168 @@
       } catch (e) {}
     }
 
-    function toggleHeroTagDropdown(e) {
-      if (e) e.stopPropagation();
-      const popover = document.getElementById('hero-tag-popover');
-      const box = document.getElementById('hero-tag-display-box');
-      if (!popover) return;
-      const willOpen = !popover.classList.contains('active');
-      popover.classList.toggle('active', willOpen);
-      if (box) box.classList.toggle('active', willOpen);
-    }
-
-    function closeHeroTagDropdown() {
-      const popover = document.getElementById('hero-tag-popover');
-      const box = document.getElementById('hero-tag-display-box');
-      if (popover) popover.classList.remove('active');
-      if (box) box.classList.remove('active');
-    }
-
-    document.addEventListener('click', function (e) {
-      const container = document.getElementById('hero-tag-dropdown-container');
-      if (container && !container.contains(e.target)) {
-        closeHeroTagDropdown();
+    function renderTagsTable() {
+      if (boHeroTags.length === 0) loadBoHeroTags();
+      const tbody = document.getElementById('tags-table-tbody');
+      const countBadge = document.getElementById('tags-count-badge');
+      if (countBadge) {
+        const activeCount = boHeroTags.filter(t => t.active).length;
+        countBadge.textContent = `${activeCount} Tag Đang Hoạt Động`;
       }
-    });
+      if (!tbody) return;
+
+      const keyword = (document.getElementById('tag-search-input')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('tag-status-filter')?.value || 'all';
+
+      const filtered = boHeroTags.filter(t => {
+        const matchText = !keyword || t.name.toLowerCase().includes(keyword);
+        const matchStatus = statusFilter === 'all' ||
+          (statusFilter === 'active' && t.active) ||
+          (statusFilter === 'inactive' && !t.active);
+        return matchText && matchStatus;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" style="text-align: center; padding: 36px 16px; color: var(--text-muted);">
+              Chưa có tag phù hợp. Bấm <strong>➕ Tạo Tag Mới</strong> để thêm tag.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((t, idx) => `
+        <tr>
+          <td><strong style="color: #fff;">${String(idx + 1).padStart(2, '0')}</strong></td>
+          <td>
+            <span class="badge badge-category" style="font-size: 12px; padding: 5px 12px;">${escapeHeroHtml(t.name)}</span>
+          </td>
+          <td>
+            <div class="cat-toggle-wrap">
+              <label class="cat-toggle-switch" title="Bật/Tắt đồng bộ tag này sang Hero Banner">
+                <input type="checkbox" ${t.active ? 'checked' : ''} onchange="toggleTagStatus('${t.id}', this)">
+                <span class="cat-toggle-slider"></span>
+              </label>
+              <span class="badge ${t.active ? 'badge-published' : 'badge-draft'}">${t.active ? '🟢 Hiển thị' : '⚪ Tạm ẩn'}</span>
+            </div>
+          </td>
+          <td style="text-align: right;">
+            <div class="action-btn-group" style="justify-content: flex-end;">
+              <button type="button" class="icon-action-btn" title="Chỉnh sửa tag" onclick="openTagFormModal('${t.id}')">✏️</button>
+              <button type="button" class="icon-action-btn" title="Xóa tag" style="color: #ff4d6d;" onclick="deleteTagItem('${t.id}')">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openTagFormModal(tagId) {
+      const editIdInput = document.getElementById('tag-form-edit-id');
+      const titleEl = document.getElementById('modal-tag-form-title');
+      const nameInput = document.getElementById('tag-form-name');
+      const activeRadio = document.getElementById('tag-status-active');
+      const inactiveRadio = document.getElementById('tag-status-inactive');
+
+      if (tagId) {
+        const item = boHeroTags.find(t => t.id === tagId);
+        if (!item) return;
+        if (editIdInput) editIdInput.value = item.id;
+        if (titleEl) titleEl.textContent = '✏️ Chỉnh Sửa Tag';
+        if (nameInput) nameInput.value = item.name;
+        if (activeRadio) activeRadio.checked = item.active;
+        if (inactiveRadio) inactiveRadio.checked = !item.active;
+      } else {
+        if (editIdInput) editIdInput.value = '';
+        if (titleEl) titleEl.textContent = '➕ Tạo Tag Mới';
+        if (nameInput) nameInput.value = '';
+        if (activeRadio) activeRadio.checked = true;
+      }
+      openModal('modal-tag-form');
+      if (nameInput) setTimeout(() => nameInput.focus(), 50);
+    }
+
+    function saveTagForm() {
+      const editId = document.getElementById('tag-form-edit-id')?.value || '';
+      const nameInput = document.getElementById('tag-form-name');
+      const name = (nameInput?.value || '').trim();
+      const isActive = document.getElementById('tag-status-active')?.checked !== false;
+
+      if (!name) {
+        showToast('Vui lòng nhập tên Tag!', 'error');
+        if (nameInput) nameInput.focus();
+        return;
+      }
+
+      const duplicate = boHeroTags.find(t => t.name.toLowerCase() === name.toLowerCase() && t.id !== editId);
+      if (duplicate) {
+        showToast(`Tag "${name}" đã tồn tại!`, 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = boHeroTags.findIndex(t => t.id === editId);
+        if (idx >= 0) {
+          boHeroTags[idx] = { ...boHeroTags[idx], name, active: isActive };
+          showToast(`Đã cập nhật tag "${name}"!`, 'success');
+        }
+      } else {
+        boHeroTags.push({
+          id: 'TAG-' + Math.floor(100 + Math.random() * 900),
+          name,
+          active: isActive
+        });
+        showToast(`Đã tạo tag mới "${name}"!`, 'success');
+      }
+
+      saveBoHeroTags();
+      renderTagsTable();
+      closeModal('modal-tag-form');
+    }
+
+    function toggleTagStatus(tagId, checkbox) {
+      const item = boHeroTags.find(t => t.id === tagId);
+      if (!item) return;
+      item.active = !!checkbox.checked;
+      saveBoHeroTags();
+      renderTagsTable();
+      showToast(item.active ? `Đã bật hiển thị tag "${item.name}"` : `Đã tạm ẩn tag "${item.name}"`, item.active ? 'success' : 'draft');
+    }
+
+    function deleteTagItem(tagId) {
+      const idx = boHeroTags.findIndex(t => t.id === tagId);
+      if (idx < 0) return;
+      const removed = boHeroTags[idx];
+      if (!confirm(`Bạn có chắc muốn xóa tag "${removed.name}" không?`)) return;
+      boHeroTags.splice(idx, 1);
+      saveBoHeroTags();
+      renderTagsTable();
+      showToast(`Đã xóa tag "${removed.name}"`, 'draft');
+    }
 
     function populateHeroBadgeOptions(selectedVal = '') {
       if (boHeroTags.length === 0) loadBoHeroTags();
-      const hiddenInput = document.getElementById('hero-form-badge');
-      const selectedLabel = document.getElementById('hero-tag-selected-label');
-      const container = document.getElementById('hero-tag-chips-list');
-      if (!hiddenInput || !container) return;
+      const badgeSelect = document.getElementById('hero-form-badge');
+      if (!badgeSelect) return;
 
-      if (selectedVal && !boHeroTags.includes(selectedVal)) {
-        boHeroTags.unshift(selectedVal);
-        saveBoHeroTags();
+      const activeNames = boHeroTags.filter(t => t.active).map(t => t.name);
+      const list = [...activeNames];
+      if (selectedVal && !list.includes(selectedVal)) {
+        list.unshift(selectedVal);
       }
 
-      const activeVal = (selectedVal && boHeroTags.includes(selectedVal))
-        ? selectedVal
-        : (boHeroTags[0] || '');
-      hiddenInput.value = activeVal;
-      if (selectedLabel) {
-        selectedLabel.textContent = activeVal || 'Chọn tag...';
-        selectedLabel.style.color = activeVal ? '#fff' : 'var(--text-muted)';
-      }
-
-      if (boHeroTags.length === 0) {
-        container.innerHTML = `<div style="padding: 10px; text-align: center; font-size: 12px; color: var(--text-muted);">Chưa có tag nào. Nhập tên tag bên dưới và bấm ＋ để tạo.</div>`;
+      if (list.length === 0) {
+        badgeSelect.innerHTML = `<option value="">-- Chưa có tag hoạt động (tạo tại menu Quản Lý Tag) --</option>`;
         return;
       }
 
-      container.innerHTML = boHeroTags.map((tag, idx) => {
-        const isSelected = tag === activeVal;
-        return `
-          <div class="dropdown-category-item ${isSelected ? 'selected' : ''}" onclick="selectHeroTag(${idx})">
-            <span style="display: flex; align-items: center; gap: 8px; min-width: 0;">
-              <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHeroHtml(tag)}</span>
-            </span>
-            <span style="display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;">
-              <button type="button" onclick="event.stopPropagation(); deleteHeroTag(${idx});"
-                title="Xóa tag này"
-                style="background: rgba(255,255,255,0.08); border: none; color: var(--text-muted); width: 18px; height: 18px; border-radius: 50%; font-size: 10px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">✕</button>
-            </span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function selectHeroTag(idx) {
-      const tag = boHeroTags[idx];
-      if (!tag) return;
-      populateHeroBadgeOptions(tag);
-      closeHeroTagDropdown();
-    }
-
-    function addHeroTag() {
-      const input = document.getElementById('hero-new-tag-input');
-      const val = (input?.value || '').trim();
-      if (!val) {
-        showToast('Vui lòng nhập tên tag mới!', 'error');
-        if (input) input.focus();
-        return;
+      badgeSelect.innerHTML = list.map(t => `<option value="${escapeHeroHtml(t)}">${escapeHeroHtml(t)}</option>`).join('');
+      if (selectedVal && list.includes(selectedVal)) {
+        badgeSelect.value = selectedVal;
+      } else {
+        badgeSelect.value = list[0];
       }
-      if (boHeroTags.some(t => t.toLowerCase() === val.toLowerCase())) {
-        const existing = boHeroTags.find(t => t.toLowerCase() === val.toLowerCase());
-        populateHeroBadgeOptions(existing);
-        if (input) input.value = '';
-        closeHeroTagDropdown();
-        showToast(`Tag "${existing}" đã tồn tại và đã được chọn!`, 'success');
-        return;
-      }
-      boHeroTags.push(val);
-      saveBoHeroTags();
-      if (input) input.value = '';
-      populateHeroBadgeOptions(val);
-      closeHeroTagDropdown();
-      showToast(`Đã thêm tag "${val}"!`, 'success');
-    }
-
-    function deleteHeroTag(idx) {
-      const removed = boHeroTags[idx];
-      if (!removed) return;
-      boHeroTags.splice(idx, 1);
-      saveBoHeroTags();
-      const curSelected = document.getElementById('hero-form-badge')?.value || '';
-      const nextVal = curSelected === removed ? (boHeroTags[0] || '') : curSelected;
-      populateHeroBadgeOptions(nextVal);
-      showToast(`Đã xóa tag "${removed}"`, 'draft');
     }
 
     function openHeroBannerModal(bannerId) {
@@ -8192,7 +8325,9 @@
       closeModal('modal-hero-banner');
     }
 
-    // Khởi tạo dữ liệu Hero Banner khi tải trang BO
+    // Khởi tạo dữ liệu Tag & Hero Banner khi tải trang BO
+    loadBoHeroTags();
+    renderTagsTable();
     loadBoHeroBanners();
     renderHeroBannersTable();
   </script>
